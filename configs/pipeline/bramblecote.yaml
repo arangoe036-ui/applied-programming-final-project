@@ -1,0 +1,138 @@
+# How the CruX pipeline reads and cleans Bramblecote's source systems.
+#
+# Written by the data side from two inputs only:
+#   1. what IT told us (sources/README.md)
+#   2. the distinct values we found in the raw files (pipeline/1_raw/profile.csv)
+# The official vocabulary (statuses, categories, components, codenames) is read at run time from
+# sources/docs/org_handbook.yaml. This file only adds what the handbook does not say.
+# It never uses ground_truth/ or the generator's company config.
+
+company: Bramblecote Software
+handbook: docs/org_handbook.yaml
+
+hr_db:
+  path: hr_projects.db
+  day_hours: 8                     # legacy estimates like "2d" = 2 working days of 8 hours
+  slash_date_order: month_first    # used only when the values themselves don't show the order
+
+timesheets:
+  - office: Boston
+    glob: timesheets/boston/*.xlsx
+    format: xlsx
+    columns: {person: Employee Name, week: Week Of, project: Project, task: Task, hours: Hours, notes: Notes}
+    name_order: last_first         # "Smith, Jonathan"
+    slash_date_order: month_first  # dates typed as text: 01/06/2025 = Jan 6
+    hours_unit: hours
+  - office: London
+    glob: timesheets/london/*.csv
+    format: csv
+    columns: {person: name, week: week_commencing, task: task_ref, hours: duration_mins}
+    name_order: first_last         # "Jonathan Smith"
+    slash_date_order: day_first    # 06/01/2025 = 6 Jan
+    hours_unit: minutes
+
+crm:
+  path: crm/accounts.json
+
+tickets:
+  v1:
+    path: tickets/helpdesk_v1/tickets_export.json
+    agents: tickets/helpdesk_v1/agents.json
+    timezone: America/New_York     # README: old help desk stored local time
+    customer_id_prefix: C          # README: org_id is the CRM account number without the C prefix
+    customer_id_digits: 4
+  v2:
+    glob: tickets/supporthub_v2/page_*.json
+    cutover: 2025-07-01            # README: tickets open at the switch were migrated with legacy_id
+
+# Where each vocabulary lives in the handbook's status_meanings section
+handbook_labels:
+  tasks.status: tasks (HR & projects DB)
+  tasks.priority: task priority
+  projects.status: projects
+  tickets_v1.status: tickets (HelpDeskly)
+  tickets_v2.status: tickets (SupportHub)
+  tickets.priority: ticket priority          # {code: {old: v1 label, new: v2 label}}
+  customers.segment: customer segment
+  customers.region: customer region
+
+# Labels found in the sources that the handbook does not list (from pipeline/1_raw/profile.csv).
+# Matching ignores case and extra spaces.
+extra_labels:
+  tasks.status:                    # legacy rows from the previous project tool
+    TODO: todo
+    Backlog: todo
+    WIP: in_progress
+    Doing: in_progress
+    REV: in_review
+    Code Review: in_review
+    BLK: blocked
+    On Hold: blocked               # assumption: tasks have no on_hold state, closest meaning is blocked
+    Closed: done
+    Resolved: done
+    WONTDO: cancelled
+    Cancelled: cancelled
+  tasks.priority:
+    Critical: critical
+    Crit: critical
+    Highest: critical
+    High: high
+    Medium: medium
+    Med: medium
+    Normal: medium
+    Lowest: low
+  projects.status:
+    In Flight: active
+    Done: completed
+    Closed: completed
+  customers.segment:
+    Small Business: smb
+    MM: mid_market
+    Mid Market: mid_market
+    ENT: enterprise
+  customers.region:
+    N. America: NA
+    Europe: EMEA
+    Asia-Pacific: APAC
+    Asia Pacific: APAC
+    Latin America: LATAM
+  tickets.channel:
+    E-mail: email
+    Web Form: web
+    email: email
+    web: web
+    phone: phone
+    chat: chat
+  timesheet.activity:              # non-task codes people type in the timesheet "task" column
+    MTG: meetings
+    Meetings: meetings
+    ADMIN: admin
+    admin/email: admin
+    BAU: bau
+    General: bau
+    Ongoing work: bau
+    SUPPORT-Q: support_queue
+    Support Queue: support_queue
+    Tickets: support_queue
+    CALLS: customer_calls
+    Customer Calls: customer_calls
+    Sales calls: customer_calls
+    TRAINING: training
+    L&D: training
+
+# Free-text blocker notes -> handbook blocker category. First matching rule wins (regex, case-insensitive).
+blocker_rules:
+  - {category: waiting_on_customer, pattern: "\\bcust(omer)?\\b|\\bclient\\b"}
+  - {category: vendor_dependency, pattern: "vendor|\\bvndr\\b|3rd party|third party|blocked by \\w+ api|waiting for \\w+ support"}
+  - {category: scope_change, pattern: "scope|requirements changed|spec change"}
+  - {category: resourcing, pattern: "no one available|short-staffed|resourcing|capacity|\\booo\\b"}
+  - {category: technical_debt, pattern: "tech debt|legacy code|refactor"}
+  - {category: environment, pattern: "\\benv\\b|environment|staging|\\bci\\b|build pipeline|infra"}
+  - {category: approvals, pattern: "approval|sign-off|security review|legal review"}
+
+matching:
+  fuzzy_min: 88          # rapidfuzz ratio (0-100) needed for a fuzzy name match
+  fuzzy_margin: 4        # the best candidate must beat the next different one by this much
+  context_ratio: 5       # department/activity evidence must favour one candidate this many times over
+  review_below: 0.85     # links under this confidence go to the review queue
+  ticket_time_tolerance_s: 2   # migrated ticket without legacy_id: created_at must agree within this

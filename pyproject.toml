@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crux"
+version = "0.1.0"
+description = "CruX: context-aware AI engine for unified organizational data"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "duckdb>=1.1",
+  "faker>=30",
+  "openpyxl>=3.1",
+  "pyyaml>=6",
+  "pydantic>=2.7",
+  "rapidfuzz>=3.9",
+  "jellyfish>=1.0",
+  "sqlalchemy>=2.0",
+  "tzdata",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+crux = "crux.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["crux*"]
+
+[tool.setuptools.package-data]
+"crux.pipeline" = ["resources/*.csv"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

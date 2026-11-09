@@ -1,0 +1,4 @@
+* text=auto
+*.xlsx binary
+*.db binary
+*.duckdb binary

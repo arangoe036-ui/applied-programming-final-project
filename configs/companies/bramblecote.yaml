@@ -1,0 +1,385 @@
+# Synthetic company definition for the CruX data generator.
+# Everything organization- or industry-specific lives here, not in code:
+# a second company (e.g. logistics) is a new YAML file, not new Python.
+
+company:
+  name: Bramblecote Software
+  slug: bramblecote
+  description: Mid-size B2B software company selling a project-management SaaS product.
+  email_domain: bramblecote.example   # .example is a reserved TLD: can never be a real domain
+
+period:
+  start: 2025-01-01
+  end: 2025-12-31        # snapshot ("as-of") date: every question is answered as of this date
+
+size:
+  employees: 300
+  tasks: 2000
+  tickets: 10000
+  customers: 450
+
+dynamics:
+  new_hire_rate: 0.12          # share of ICs hired during the period
+  turnover_rate: 0.07          # share of ICs who leave during the period
+  task_growth: 0.8             # task creation rate rises this much from Jan to Dec
+  ticket_growth: 0.3
+  cancel_rate: 0.04
+  base_block_prob: 0.22        # chance a task hits a blocker
+  blocker_days: [5, 20]
+  backlog_share: 0.40          # tasks that wait in "To Do" before work starts
+  backlog_wait_days_mean: 70
+  backlog_due_date_share: 0.4   # most backlog items have no due date
+  task_focus_hours_per_day: 1.2 # people juggle several tasks, so each moves slowly
+  lateness_mu: -0.15           # log-normal multiplier on planned lead time
+  lateness_sigma: 0.35
+  weekly_hours_mean: 40
+  weekly_hours_sd: 2.5
+  pto_weeks: [3, 5]
+  weekend_ticket_share: 0.08
+  assignment_candidates: 10      # managers give new tasks to the least-loaded of N people
+  customer_activity_sigma: 0.6  # spread of ticket volume between customers
+
+offices:
+  - name: Boston
+    share: 0.7
+    name_locales: [en_US, en_US, en_US, en_US, es_MX, en_IN, pt_BR]
+    timesheet:
+      tool: TimeTrack Pro
+      file_format: xlsx
+      file_suffix: timetrack
+      columns: {person: Employee Name, week: Week Of, project: Project, task: Task, hours: Hours, notes: Notes}
+      name_style: last_first
+      date_format: excel          # native Excel date cells
+      hours_unit: hours
+      strips_accents: 0.9
+  - name: London
+    share: 0.3
+    name_locales: [en_GB, en_GB, en_GB, fr_FR, de_DE, pl_PL, it_IT]
+    timesheet:
+      tool: Clockwise
+      file_format: csv
+      file_suffix: clockwise
+      columns: {person: name, week: week_commencing, task: task_ref, hours: duration_mins}
+      name_style: first_last
+      date_format: "%d/%m/%Y"
+      hours_unit: minutes
+      strips_accents: 0.3
+
+activities:            # non-task time-tracking categories (canonical code -> what people type)
+  - {code: meetings,       timesheet_codes: [MTG, Meetings, meetings]}
+  - {code: admin,          timesheet_codes: [ADMIN, Admin, admin/email]}
+  - {code: bau,            timesheet_codes: [BAU, General, Ongoing work]}
+  - {code: support_queue,  timesheet_codes: [SUPPORT-Q, Support Queue, Tickets]}
+  - {code: customer_calls, timesheet_codes: [CALLS, Customer Calls, Sales calls]}
+  - {code: training,       timesheet_codes: [TRAINING, Training, L&D]}
+
+departments:
+  - id: EXEC
+    name: Executive
+    share: 0.015
+    head_title: Chief Executive Officer
+    activities: {meetings: 0.6, admin: 0.4}
+    teams:
+      - {id: LEAD, name: Leadership, nickname: The Bridge, manager_title: Chief Executive Officer,
+         titles: [Chief Operating Officer, Chief Technology Officer, Chief Financial Officer, Chief Revenue Officer], cycle_titles: true}
+  - id: ENG
+    name: Engineering
+    share: 0.36
+    head_title: VP of Engineering
+    does_tasks: true
+    activities: {meetings: 0.3, admin: 0.15, bau: 0.45, training: 0.1}
+    teams:
+      - {id: PLAT, name: Platform, nickname: Bedrock, manager_title: Engineering Manager,
+         titles: [Software Engineer, Senior Software Engineer, Staff Engineer, Site Reliability Engineer]}
+      - {id: APPS, name: Applications, nickname: Lighthouse, manager_title: Engineering Manager,
+         titles: [Software Engineer, Senior Software Engineer, Frontend Engineer, Full Stack Engineer]}
+      - {id: DATA, name: Data Engineering, nickname: Riverbed, manager_title: Data Engineering Manager, weight: 0.6,
+         titles: [Data Engineer, Senior Data Engineer, Analytics Engineer]}
+      - {id: MOB, name: Mobile, nickname: Pocket, manager_title: Engineering Manager,
+         titles: [Mobile Engineer, Senior Mobile Engineer, iOS Engineer, Android Engineer]}
+      - {id: QA, name: Quality Assurance, nickname: Sieve, manager_title: QA Manager,
+         titles: [QA Engineer, Senior QA Engineer, Test Automation Engineer]}
+  - id: PROD
+    name: Product & Design
+    share: 0.08
+    head_title: VP of Product
+    does_tasks: true
+    activities: {meetings: 0.45, admin: 0.2, bau: 0.35}
+    teams:
+      - {id: PM, name: Product Management, nickname: Compass, manager_title: Group Product Manager,
+         titles: [Product Manager, Senior Product Manager, Associate Product Manager]}
+      - {id: DES, name: Design, nickname: Studio, manager_title: Design Manager,
+         titles: [Product Designer, Senior Product Designer, UX Researcher]}
+  - id: OPS
+    name: IT & Security
+    share: 0.07
+    head_title: Director of IT & Security
+    does_tasks: true
+    activities: {meetings: 0.25, admin: 0.25, bau: 0.5}
+    teams:
+      - {id: IT, name: IT & Infrastructure, nickname: Engine Room, manager_title: IT Manager,
+         titles: [Systems Administrator, Cloud Engineer, IT Support Specialist]}
+      - {id: SEC, name: Security, nickname: Gatehouse, manager_title: Security Manager,
+         titles: [Security Engineer, Security Analyst, GRC Analyst]}
+  - id: SUP
+    name: Customer Support
+    share: 0.17
+    head_title: Director of Customer Support
+    handles_tickets: true
+    activities: {support_queue: 0.75, meetings: 0.15, admin: 0.1}
+    teams:
+      - {id: T1, name: Support Tier 1, nickname: Front Desk, manager_title: Support Manager, weight: 1.6,
+         titles: [Support Specialist, Customer Support Representative]}
+      - {id: T2, name: Support Tier 2, nickname: Escalations, manager_title: Support Manager,
+         titles: [Senior Support Engineer, Technical Support Engineer]}
+  - id: SAL
+    name: Sales
+    share: 0.14
+    head_title: VP of Sales
+    account_managers: true
+    activities: {customer_calls: 0.55, meetings: 0.25, admin: 0.2}
+    teams:
+      - {id: ENT, name: Enterprise Sales, nickname: Summit, manager_title: Sales Manager,
+         titles: [Account Executive, Senior Account Executive, Sales Development Representative]}
+      - {id: AM, name: Account Management, nickname: Harbor, manager_title: Account Management Lead,
+         titles: [Account Manager, Customer Success Manager]}
+  - id: MKT
+    name: Marketing
+    share: 0.08
+    head_title: VP of Marketing
+    does_tasks: true
+    activities: {meetings: 0.35, admin: 0.2, bau: 0.45}
+    teams:
+      - {id: MKTG, name: Marketing, nickname: Megaphone, manager_title: Marketing Manager,
+         titles: [Marketing Specialist, Content Marketer, Growth Marketer, Marketing Designer]}
+  - id: FIN
+    name: Finance
+    share: 0.04
+    head_title: Controller
+    activities: {meetings: 0.3, admin: 0.7}
+    teams:
+      - {id: FINA, name: Finance, nickname: Counting House, manager_title: Finance Manager,
+         titles: [Financial Analyst, Accountant, Billing Specialist]}
+  - id: PPL
+    name: People
+    share: 0.045
+    head_title: Head of People
+    activities: {meetings: 0.35, admin: 0.45, training: 0.2}
+    teams:
+      - {id: HRT, name: People Operations, nickname: Hearth, manager_title: People Operations Manager,
+         titles: [HR Generalist, Recruiter, People Partner]}
+
+projects:   # key = task prefix; codename = internal vocabulary
+  - {key: FAL, name: Payments Platform Migration, codename: Falcon, department: ENG, teams: [PLAT, APPS],
+     start: 2025-02-03, target_end: 2025-10-31, status: active, task_share: 0.13,
+     nouns: [payment gateway adapter, refund flow, card tokenization service, ledger reconciliation job, vendor webhook handler, payout scheduler]}
+  - {key: HER, name: Mobile App Redesign, codename: Heron, department: ENG, teams: [MOB, DES],
+     start: 2025-01-06, target_end: 2025-09-30, status: completed, task_share: 0.10,
+     nouns: [onboarding screens, offline sync, push notification settings, task list view, dark mode, accessibility labels]}
+  - {key: OSP, name: Data Warehouse Modernization, codename: Osprey, department: ENG, teams: [DATA],
+     start: 2025-01-13, target_end: 2025-12-19, status: active, task_share: 0.10,
+     nouns: [ingestion DAG, dbt models, usage events table, warehouse cost dashboard, CDC pipeline, data quality checks]}
+  - {key: WRN, name: SSO & Access Controls, codename: Wren, department: ENG, teams: [PLAT, SEC],
+     start: 2025-03-03, target_end: 2025-08-29, status: completed, task_share: 0.08,
+     nouns: [SAML integration, SCIM provisioning, role-based permissions, session timeout policy, audit log export, MFA enforcement]}
+  - {key: KIT, name: Public API v2, codename: Kite, department: ENG, teams: [APPS, PLAT],
+     start: 2025-04-01, target_end: 2026-01-30, status: active, task_share: 0.10,
+     nouns: [rate limiter, pagination cursor, OpenAPI spec, webhook retries, API key rotation, bulk endpoints]}
+  - {key: PLV, name: Test Automation Program, codename: Plover, department: ENG, teams: [QA],
+     start: 2025-01-06, target_end: 2025-12-19, status: active, task_share: 0.07,
+     nouns: [regression suite, end-to-end smoke tests, flaky test tracker, load test scenarios, test data seeding, CI test sharding]}
+  - {key: SWF, name: Website Relaunch, codename: Swift, department: MKT, teams: [MKTG, DES],
+     start: 2025-02-17, target_end: 2025-07-31, status: completed, task_share: 0.07,
+     nouns: [pricing page, case study templates, SEO metadata, blog migration, signup funnel, product tour video]}
+  - {key: EGR, name: Infrastructure Cost Reduction, codename: Egret, department: OPS, teams: [IT, PLAT],
+     start: 2025-01-20, target_end: 2025-11-28, status: active, task_share: 0.08,
+     nouns: [reserved instance plan, idle resource cleanup, storage lifecycle rules, autoscaling policy, cost allocation tags, log retention settings]}
+  - {key: FNC, name: Customer Onboarding Revamp, codename: Finch, department: PROD, teams: [PM, APPS],
+     start: 2025-03-10, target_end: 2025-12-12, status: active, task_share: 0.08,
+     nouns: [setup wizard, sample project templates, in-app checklist, welcome email sequence, import assistant, onboarding analytics]}
+  - {key: ROB, name: Reporting Suite v3, codename: Robin, department: ENG, teams: [DATA, APPS],
+     start: 2025-05-05, target_end: 2026-02-27, status: active, task_share: 0.09,
+     nouns: [report builder, scheduled exports, chart library upgrade, custom fields in reports, report permissions, PDF rendering]}
+  - {key: IBS, name: SOC 2 Readiness, codename: Ibis, department: OPS, teams: [SEC, IT],
+     start: 2025-02-03, target_end: 2025-10-31, status: completed, task_share: 0.05,
+     nouns: [access review process, vendor risk register, incident response runbook, laptop encryption audit, policy documents, evidence collection]}
+  - {key: PUF, name: Fall Product Launch Campaign, codename: Puffin, department: MKT, teams: [MKTG, PM],
+     start: 2025-06-02, target_end: 2025-10-17, status: completed, task_share: 0.05,
+     nouns: [launch blog post, webinar series, press kit, customer email campaign, sales enablement deck, launch landing page]}
+
+task_types:
+  - {code: feature,       weight: 0.38, est_hours_median: 24, templates: ["Implement {noun}", "Build {noun}", "Add support for {noun}", "Design {noun}"]}
+  - {code: bug,           weight: 0.22, est_hours_median: 8,  templates: ["Fix {noun} error", "{noun} fails intermittently", "Investigate broken {noun}"]}
+  - {code: chore,         weight: 0.18, est_hours_median: 6,  templates: ["Clean up {noun}", "Upgrade {noun} dependencies", "Refactor {noun}"]}
+  - {code: research,      weight: 0.10, est_hours_median: 12, templates: ["Spike: evaluate options for {noun}", "Research {noun} approach"]}
+  - {code: documentation, weight: 0.12, est_hours_median: 5,  templates: ["Document {noun}", "Write runbook for {noun}", "Update docs for {noun}"]}
+
+blocker_causes:   # true delay causes; HR records them as free-text notes
+  - {code: vendor_dependency, label: Waiting on external vendor, weight: 0.20,
+     note_variants: ["Waiting on vendor", "vendor delay - waiting on {vendor}", "blocked by {vendor} API", "VNDR", "3rd party dependency", "waiting for {vendor} support"]}
+  - {code: waiting_on_customer, label: Waiting on customer input, weight: 0.15,
+     note_variants: ["Waiting on customer feedback", "cust input needed", "pending client sign-off", "blocked - customer"]}
+  - {code: scope_change, label: Scope or requirements change, weight: 0.17,
+     note_variants: ["Scope changed", "requirements changed mid-sprint", "re-scoped per PM", "spec change"]}
+  - {code: resourcing, label: Not enough people available, weight: 0.13,
+     note_variants: ["No one available", "short-staffed", "resourcing", "waiting for eng capacity", "owner OOO"]}
+  - {code: technical_debt, label: Legacy code or technical debt, weight: 0.13,
+     note_variants: ["tech debt", "legacy code issues", "needs refactor first"]}
+  - {code: environment, label: Environment or tooling problems, weight: 0.12,
+     note_variants: ["staging env down", "infra/env issues", "CI broken", "build pipeline failing"]}
+  - {code: approvals, label: Waiting on internal approval, weight: 0.10,
+     note_variants: ["waiting on security review", "pending approval", "legal review", "needs sign-off from leadership"]}
+
+components:   # product modules; support tickets use codenames in the new tool
+  - {code: keystone, name: Authentication & SSO, codename: Keystone}
+  - {code: tally,    name: Billing,              codename: Tally}
+  - {code: canvas,   name: Dashboards,           codename: Canvas}
+  - {code: atlas,    name: Reporting,            codename: Atlas}
+  - {code: conduit,  name: Integrations & API,   codename: Conduit}
+  - {code: relay,    name: Data Import/Export,   codename: Relay}
+  - {code: beacon,   name: Notifications,        codename: Beacon}
+  - {code: pulse,    name: Mobile App,           codename: Pulse}
+
+ticket_categories:
+  - {code: login_access, label: Login & access, weight: 0.12, v1_label: Login/SSO, v2_type: access,
+     components: [keystone], resolution_hours_median: 10, high_priority_bias: 1.5,
+     subjects: ["Can't log in", "SSO login failing for our users", "Password reset email not arriving", "User locked out of account", "MFA code not accepted"]}
+  - {code: billing, label: Billing, weight: 0.10, v1_label: Billing, v2_type: billing,
+     components: [tally], resolution_hours_median: 20,
+     subjects: ["Question about invoice", "Charged twice this month", "Need to update payment method", "Invoice shows wrong seat count", "Request for refund"]}
+  - {code: bug, label: Bug or defect, weight: 0.22, v1_label: Bug, v2_type: defect,
+     components: ["*"], resolution_hours_median: 60, high_priority_bias: 1.3,
+     subjects: ["{component} shows an error", "Something broke in {component}", "{component} not working as expected", "Error 500 in {component}"]}
+  - {code: performance, label: Performance, weight: 0.10, v1_label: Slowness, v2_type: perf,
+     components: [canvas, atlas, pulse], resolution_hours_median: 48,
+     subjects: ["{component} is very slow", "Page takes forever to load", "Timeouts when opening {component}"]}
+  - {code: integration, label: Integrations, weight: 0.10, v1_label: Integrations, v2_type: integration,
+     components: [conduit], resolution_hours_median: 40, high_priority_bias: 1.2,
+     subjects: ["Integration stopped syncing", "Webhook not received", "API returns unexpected response", "Slack integration disconnected"]}
+  - {code: data_import_export, label: Data import/export, weight: 0.10, v1_label: Import/Export, v2_type: data,
+     components: [relay], resolution_hours_median: 30,
+     subjects: ["CSV import failed", "Export is missing columns", "Need help migrating data", "Scheduled export did not run"]}
+  - {code: how_to, label: How-to question, weight: 0.18, v1_label: Question, v2_type: question,
+     components: ["*"], resolution_hours_median: 6, high_priority_bias: 0.5,
+     subjects: ["How do I set up {component}?", "Question about {component}", "Where can I find this setting?", "Can you explain how {component} works?"]}
+  - {code: feature_request, label: Feature request, weight: 0.08, v1_label: Feature Request, v2_type: feature,
+     components: ["*"], resolution_hours_median: 150, high_priority_bias: 0.3,
+     subjects: ["Feature request for {component}", "Would love to see this in {component}", "Can you add an option to {component}?"]}
+
+ticketing:
+  v1_tool: HelpDeskly          # old help desk, exported once at the migration date
+  v2_tool: SupportHub          # new help desk, full export at the as-of date
+  migration_date: 2025-07-01
+  v1_timezone: America/New_York
+  v2_page_size: 500
+  auto_close_days: 7
+
+labels:   # canonical value -> how each source system writes it
+  task_status:
+    todo:        {primary: To Do,       legacy: [TODO, Backlog]}
+    in_progress: {primary: In Progress, legacy: [WIP, Doing]}
+    in_review:   {primary: In Review,   legacy: [REV, Code Review]}
+    blocked:     {primary: Blocked,     legacy: [BLK, On Hold]}
+    done:        {primary: Done,        legacy: [DONE, Closed, Resolved]}
+    cancelled:   {primary: "Won't Do",  legacy: [WONTDO, Cancelled]}
+  task_priority:
+    critical: {primary: P1, legacy: [Critical, Crit, Highest]}
+    high:     {primary: P2, legacy: [High]}
+    medium:   {primary: P3, legacy: [Medium, Med, Normal]}
+    low:      {primary: P4, legacy: [Low, Lowest]}
+  project_status:
+    planned:   {primary: Planned}
+    active:    {primary: Active, legacy: [In Flight]}
+    on_hold:   {primary: On Hold}
+    completed: {primary: Complete, legacy: [Done, Closed]}
+  ticket_status:
+    new:              {v1: New,              v2: NEW}
+    open:             {v1: Open,             v2: IN_PROGRESS}
+    pending_customer: {v1: Pending Customer, v2: WAITING_ON_CUSTOMER}
+    pending_vendor:   {v1: Pending Vendor,   v2: WAITING_ON_THIRD_PARTY}
+    resolved:         {v1: Solved,           v2: RESOLVED}
+    closed:           {v1: Closed,           v2: CLOSED}
+  ticket_priority:
+    critical: {v1: Urgent, v2: P1}
+    high:     {v1: High,   v2: P2}
+    medium:   {v1: Normal, v2: P3}
+    low:      {v1: Low,    v2: P4}
+  ticket_channel:
+    email: {v1: E-mail,   v2: email}
+    web:   {v1: Web Form, v2: web}
+    phone: {v1: Phone,    v2: phone}
+    chat:  {v1: Chat,     v2: chat}
+  segment:
+    smb:        {primary: SMB,        legacy: [Small Business, smb]}
+    mid_market: {primary: Mid-Market, legacy: [MM, Mid Market]}
+    enterprise: {primary: Enterprise, legacy: [ENT, Ent]}
+  region:
+    NA:    {primary: North America, legacy: [NA, N. America]}
+    EMEA:  {primary: EMEA,          legacy: [Europe, emea]}
+    APAC:  {primary: APAC,          legacy: [Asia-Pacific, Asia Pacific]}
+    LATAM: {primary: LATAM,         legacy: [Latin America, LatAm]}
+
+distributions:
+  task_priority:   {critical: 0.07, high: 0.23, medium: 0.45, low: 0.25}
+  ticket_priority: {critical: 0.05, high: 0.20, medium: 0.47, low: 0.28}
+  ticket_channel:  {email: 0.40, web: 0.35, chat: 0.15, phone: 0.10}
+  segment:         {smb: 0.55, mid_market: 0.30, enterprise: 0.15}
+  region:          {NA: 0.55, EMEA: 0.25, APAC: 0.10, LATAM: 0.10}
+  region_locales:  {NA: en_US, EMEA: en_GB, APAC: en_AU, LATAM: es_MX}
+  segment_ticket_multiplier: {smb: 1.0, mid_market: 1.8, enterprise: 3.0}
+
+planted:   # hidden ground truth (latent variables); see ground_truth/planted_facts.json after generation
+  overloaded_count: 8
+  overloaded_window_days: 90
+  overloaded_task_share: 0.20        # share of their team's new tasks each overloaded person takes
+  overloaded_slowdown: 2.5
+  overloaded_weekly_hours: 56
+  late_project: FAL
+  late_project_block_boost: 3.5
+  late_project_cause: vendor_dependency
+  late_project_cause_share: 0.7
+  vendors: [Paycrest, Ledgerline]
+  understaffed_team: DATA
+  understaffed_slowdown: 1.5
+  understaffed_block_boost: 1.4
+  understaffed_cause: resourcing
+  cluster_count: 8
+  cluster_tickets: [12, 18]
+  cluster_gap_days: [4, 10]
+  cluster_categories: [login_access, integration, data_import_export, performance, billing, bug]
+  spike_component: conduit
+  spike_category: integration
+  spike_start: 2025-08-11
+  spike_days: 21
+  spike_tickets: 420
+  spike_subjects: ["Webhooks not firing since last update", "API sync failing with 500 errors", "Integration stopped syncing after release", "Zapier connection broken"]
+  name_collisions: 3
+
+noise:     # recoverable corruption in the SOURCES only (truth stays clean); all rates x level
+  level: 1.0
+  hr_duplicate_employee: 0.02
+  hr_assignee_id_format: 0.15
+  hr_legacy_row_format: 0.10
+  ts_nickname_occasional: 0.03
+  ts_typo: 0.04
+  ts_case: 0.05
+  ts_task_ref_format: 0.20
+  ts_duplicate_row: 0.01
+  ts_text_date: 0.10
+  crm_duplicate_account: 0.03
+  crm_duplicate_ref: 0.40
+  crm_label_variant: 0.25
+  ticket_customer_name_variant: 0.20
+  ticket_missing_org_id: 0.30
+  ticket_missing_legacy_id: 0.25
+  ticket_page_overlap: 0.02
+  agent_display_name: 0.50
+
+missing:   # values that were never recorded: NULL in the truth too (not recoverable)
+  task_due_date: 0.04
+  task_estimated_hours: 0.12
+  task_blocker_note: 0.30
+  customer_region: 0.05
+  ticket_component: 0.06
+  ticket_assignee: 0.02
+  ticket_resolved_at: 0.015
