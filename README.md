@@ -11,8 +11,13 @@ Team: Muhammad Ayan Shabbir and Esteban Arango.
 | Unified schema contract | A + B | Draft: `docs/contracts/unified_schema.md` |
 | Synthetic data generator | A | Done: `crux/generator/`, see `docs/data_generator.md` |
 | Ingestion, cleaning, entity matching → `crux.duckdb` | A | Done: `crux/pipeline/`, see `docs/pipeline.md` |
-| Company dictionary, query planner, checker, answers | B | Weeks 2–3 |
-| Scoring script | A builds, B reviews | Week 5 |
+| Company dictionary, query planner, checker, answers | B | Draft done: `crux/qa/`, see `docs/question_answering.md`; answer format draft `docs/contracts/answer_format.md` |
+| Test questions (written blind to the QA code) | B | `questions/bramblecote_v1.yaml` (85), `questions/bramblecote_v2_holdout.yaml` (40) |
+| Scoring script | A builds, B reviews | Done: `crux score` (`crux/score.py`) |
+| Checkable citations | A | Done: `crux ask --verify`, `crux trace` (`crux/qa/trace.py`) |
+| Ablation + noise study | A | Done: `crux ingest --ablate`, see `docs/ablation.md` |
+| Web UI | B | Done: `crux serve` (`crux/qa/web.py`, standard library only) |
+| Report + demo | A + B | Drafts: `docs/report.md`, `docs/demo.md` |
 
 ## Setup (Python 3.11+)
 
@@ -29,7 +34,10 @@ pip install -e ".[dev]"
 crux generate --seed 7                  # 1. fake company: data/bramblecote/seed7/{sources, ground_truth}
 crux ingest data/bramblecote/seed7      # 2. pipeline: sources/ -> pipeline/ (one copy per step + crux.duckdb)
 crux evaluate data/bramblecote/seed7    # 3. score pipeline/ against ground_truth/ -> evaluation/
-pytest                                  # 24 tests
+crux ask data/bramblecote/seed7 "Who is overloaded?" --verify   # 4. answer a question (SQL + source rows, checked)
+crux score data/bramblecote/seed7 --questions questions/bramblecote_v3_final.yaml   # 5. grade a question set
+crux serve data/bramblecote/seed7      # 6. web UI at http://127.0.0.1:8765
+pytest
 ```
 
 - **Step 1** writes the messy inputs (`sources/`) and the answer key (`ground_truth/`), then checks that
@@ -47,6 +55,9 @@ configs/pipeline/      how the pipeline reads and cleans one company's sources
 crux/schema.py         unified store schema (the contract both sides code against)
 crux/generator/        synthetic company generator + verifier
 crux/pipeline/         readers, cleaning, matching, unified DB, evaluation
+crux/qa/               dictionary, time parser, planners, query checker, answer format (Person B)
+configs/dictionary/    company dictionary: business terms and value words
+questions/             benchmark questions with gold SQL
 crux/cli.py            the `crux` command
 docs/                  contracts, plans, generator and pipeline docs
 tests/                 pytest suite

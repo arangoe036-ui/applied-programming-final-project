@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CruX</title>
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #16181d; --muted: #5c6370; --line: #e3e6eb;
+  --accent: #2f5bd3; --accent-ink: #ffffff; --accent-soft: #e8eefc;
+  --ok: #1f7a4d; --ok-soft: #e4f4ec; --warn: #9a5b00; --warn-soft: #fdf1dd; --bad: #b42318; --bad-soft: #fde8e6;
+  --code: #f1f3f6; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115; --panel: #171a21; --ink: #e8eaee; --muted: #9aa3b2; --line: #2a2f3a;
+    --accent: #7c9cff; --accent-ink: #0f1115; --accent-soft: #1f2840;
+    --ok: #5fd39a; --ok-soft: #16301f; --warn: #f0b45a; --warn-soft: #33270f; --bad: #ff8a80; --bad-soft: #3a1714;
+    --code: #10131a; --shadow: none;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
+header { border-bottom: 1px solid var(--line); background: var(--panel); }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
+header .wrap { display: flex; align-items: baseline; gap: 14px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+.logo { font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
+.logo span { color: var(--accent); }
+.sub { color: var(--muted); font-size: 13px; }
+main { padding: 26px 0 60px; }
+.ask { display: flex; gap: 10px; }
+.ask input { flex: 1; min-width: 0; font: inherit; font-size: 17px; padding: 13px 15px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
+.ask input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid transparent; }
+.primary { background: var(--accent); color: var(--accent-ink); padding: 0 22px; font-weight: 600; }
+.primary:disabled { opacity: .6; cursor: wait; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.chip { background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 5px 11px; font-size: 13px; border-radius: 999px;
+  max-width: 100%; white-space: normal; text-align: left; }
+.answer, .tag, .warn, .trace, .sub { overflow-wrap: anywhere; }
+.card, .pane, .tbl { min-width: 0; max-width: 100%; }
+.cite { flex-wrap: wrap; } .cite code { overflow-wrap: anywhere; }
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); margin-top: 18px; }
+.card > .hd { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.card > .bd { padding: 16px 18px; }
+.answer { font-size: 19px; line-height: 1.45; font-weight: 500; }
+.badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; }
+.b-answered { background: var(--ok-soft); color: var(--ok); }
+.b-unanswerable, .b-no_data { background: var(--warn-soft); color: var(--warn); }
+.b-failed { background: var(--bad-soft); color: var(--bad); }
+.meta { color: var(--muted); font-size: 13px; }
+.read { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.tag { font-size: 12.5px; background: var(--accent-soft); color: var(--ink); padding: 3px 9px; border-radius: 6px; }
+.tag b { font-weight: 600; }
+.warn { margin: 12px 0 0; padding: 10px 12px; background: var(--warn-soft); color: var(--warn); border-radius: 8px; font-size: 13.5px; }
+.warn ul { margin: 0; padding-left: 18px; }
+.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 10px; overflow-x: auto; }
+.tab { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 11px 12px; color: var(--muted); white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.tab .n { font-size: 11.5px; color: var(--muted); margin-left: 4px; }
+.pane { padding: 16px 18px; display: none; }
+.pane.on { display: block; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto;
+  font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 0; }
+.row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; flex-wrap: wrap; }
+.ghost { background: none; border: 1px solid var(--line); color: var(--ink); padding: 4px 10px; font-size: 13px; border-radius: 8px; }
+.ghost:hover { border-color: var(--accent); color: var(--accent); }
+dl { margin: 0; } dt { font-weight: 600; margin-top: 10px; } dt:first-child { margin-top: 0; } dd { margin: 2px 0 0; color: var(--muted); }
+.cites { display: grid; gap: 6px; }
+.cite { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--line);
+  border-radius: 8px; padding: 7px 10px; font-size: 13px; background: var(--panel); text-align: left; color: var(--ink); width: 100%; }
+.cite:hover { border-color: var(--accent); }
+.cite code { font-size: 12px; color: var(--muted); }
+.trace { margin-top: 12px; border-left: 3px solid var(--accent); padding: 10px 14px; background: var(--code); border-radius: 0 8px 8px 0; font-size: 13px; }
+.trace h4 { margin: 0 0 6px; font-size: 13px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; }
+.kv span:nth-child(odd) { color: var(--muted); }
+.chg { margin-top: 8px; } .chg div { padding: 2px 0; }
+.chg s { color: var(--bad); text-decoration: none; } .chg i { color: var(--ok); font-style: normal; }
+.checks { display: grid; gap: 6px; font-size: 13.5px; }
+.ck { display: flex; gap: 8px; } .ck .s { width: 18px; font-weight: 700; } .ck.p .s { color: var(--ok); } .ck.f .s { color: var(--bad); }
+.empty { color: var(--muted); font-size: 14px; }
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: r 0.8s linear infinite; vertical-align: -2px; }
+@keyframes r { to { transform: rotate(360deg); } }
+footer { color: var(--muted); font-size: 12.5px; margin-top: 26px; }
+@media (max-width: 600px) { .ask { flex-direction: column; } .primary { padding: 12px; } .answer { font-size: 17px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="logo">Cru<span>X</span></div>
+  <div class="sub" id="who">Ask questions about your company data. Every answer shows its SQL and its sources.</div>
+</div></header>
+
+<main><div class="wrap">
+  <form class="ask" id="f" autocomplete="off">
+    <input id="q" placeholder="e.g. Who is the most overloaded person on Lighthouse?" aria-label="Question" autofocus>
+    <button class="primary" id="go" type="submit">Ask</button>
+  </form>
+  <div class="chips" id="ex"></div>
+  <div id="out"></div>
+  <footer id="foot"></footer>
+</div></main>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = v => {
+  if (v === null || v === undefined) return "–";
+  if (typeof v === "number") return Number.isInteger(v) ? v.toLocaleString() : v.toLocaleString(undefined, {maximumFractionDigits: 3});
+  if (typeof v === "boolean") return v ? "yes" : "no";
+  const s = String(v);
+  return /^\d{4}-\d\d-\d\dT00:00:00$/.test(s) ? s.slice(0, 10) : s.replace("T", " ");
+};
+
+async function info() {
+  const r = await fetch("/api/info").then(r => r.json());
+  $("#who").innerHTML = `<b>${esc(r.company)}</b> · data as of ${esc(r.as_of)} · every answer shows its SQL and its sources`;
+  $("#ex").innerHTML = r.examples.map(e => `<button class="chip" type="button">${esc(e)}</button>`).join("");
+  $("#ex").onclick = ev => { if (ev.target.classList.contains("chip")) { $("#q").value = ev.target.textContent; ask(); } };
+  $("#foot").textContent = `Database: ${r.database} · Planner: rule-based${r.llm_available ? " + Claude fallback" : " (Claude fallback off: no API key)"}`;
+}
+
+async function ask() {
+  const q = $("#q").value.trim();
+  if (!q) return;
+  $("#go").disabled = true;
+  $("#out").innerHTML = `<div class="card"><div class="bd"><span class="spin"></span> Working…</div></div>`;
+  try {
+    const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q})});
+    const a = await r.json();
+    if (a.error) throw new Error(a.error);
+    render(a);
+    history.replaceState(null, "", "#" + encodeURIComponent(q));
+  } catch (e) {
+    $("#out").innerHTML = `<div class="card"><div class="bd"><span class="badge b-failed">error</span> ${esc(e.message)}</div></div>`;
+  } finally { $("#go").disabled = false; }
+}
+
+function render(a) {
+  const it = a.interpretation || {};
+  const tags = [];
+  if (it.intent && it.intent !== "unknown") tags.push(`<span class="tag"><b>intent</b> ${esc(it.intent)}</span>`);
+  for (const [k, v] of Object.entries(it.filters || {})) tags.push(`<span class="tag"><b>${esc(k)}</b> ${esc(Array.isArray(v) ? v.join(", ") : (typeof v === "object" ? JSON.stringify(v) : v))}</span>`);
+  if (it.time_window) tags.push(`<span class="tag"><b>time</b> ${esc(it.time_window)}</span>`);
+  for (const m of it.matched_terms || []) tags.push(`<span class="tag">${esc(m)}</span>`);
+  const warns = (a.warnings || []).length ? `<div class="warn"><ul>${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
+
+  const tabs = [];
+  if (a.rows && a.rows.length) tabs.push(["Result", a.row_count, tableHtml(a)]);
+  if (a.sql) tabs.push(["SQL", null, `<div class="row-head"><span class="meta">Runs unchanged on crux.duckdb and on the answer key</span><button class="ghost" data-copy>Copy</button></div><pre>${esc(a.sql)}</pre>`]);
+  if (a.definitions_used && a.definitions_used.length) tabs.push(["Definitions", a.definitions_used.length,
+    `<dl>${a.definitions_used.map(d => `<dt>${esc(d.term)}</dt><dd>${esc(d.definition)}</dd>`).join("")}</dl>`]);
+  if (a.citations && a.citations.length) tabs.push(["Sources", a.citation_count, citesHtml(a)]);
+  if (a.checks && a.checks.length) tabs.push(["Checks", null, `<div class="checks">${a.checks.map(c =>
+    `<div class="ck ${c.passed ? "p" : "f"}"><span class="s">${c.passed ? "✓" : "✗"}</span><span><b>${esc(c.name)}</b> <span class="meta">${esc(c.detail)}</span></span></div>`).join("")}</div>`]);
+
+  $("#out").innerHTML = `
+  <div class="card">
+    <div class="hd"><span class="badge b-${esc(a.status)}">${esc(a.status.replace("_", " "))}</span>
+      <span class="meta">as of ${esc(a.as_of)} · ${esc(it.planner || "")} planner · ${a.elapsed_ms} ms</span></div>
+    <div class="bd"><div class="answer">${esc(a.answer_text)}</div>
+      ${tags.length ? `<div class="read">${tags.join("")}</div>` : ""}${warns}</div>
+  </div>
+  ${tabs.length ? `<div class="card">
+    <div class="tabs" role="tablist">${tabs.map((t, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-i="${i}">${t[0]}${t[1] != null ? `<span class="n">${Number(t[1]).toLocaleString()}</span>` : ""}</button>`).join("")}</div>
+    ${tabs.map((t, i) => `<div class="pane ${i === 0 ? "on" : ""}" data-p="${i}">${t[2]}</div>`).join("")}
+  </div>` : ""}`;
+
+  $("#out").querySelectorAll(".tab").forEach(b => b.onclick = () => {
+    $("#out").querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === b));
+    $("#out").querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.dataset.p === b.dataset.i));
+  });
+  const cp = $("[data-copy]", $("#out"));
+  if (cp) cp.onclick = () => navigator.clipboard.writeText(a.sql).then(() => { cp.textContent = "Copied"; setTimeout(() => cp.textContent = "Copy", 1200); });
+  $("#out").querySelectorAll(".cite").forEach(b => b.onclick = () => trace(b));
+}
+
+function tableHtml(a) {
+  const rows = a.rows.slice(0, 200), cols = a.columns;
+  const num = cols.map(c => rows.every(r => r[c] === null || typeof r[c] === "number"));
+  return `<div class="tbl"><table><thead><tr>${cols.map(c => `<th>${esc(c.replaceAll("_", " "))}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map(r => `<tr>${cols.map((c, i) => `<td class="${num[i] ? "num" : ""}">${esc(fmt(r[c]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    ${a.row_count > 200 ? `<p class="meta">Showing 200 of ${a.row_count.toLocaleString()} rows.</p>` : ""}`;
+}
+
+function citesHtml(a) {
+  return `<p class="meta" style="margin-top:0">${a.citation_count.toLocaleString()} source rows back this answer${a.citation_count > a.citations.length ? ` (first ${a.citations.length} shown)` : ""}. Click one to see it in the original file, before cleaning.</p>
+  <div class="cites">${a.citations.map(c => `<button class="cite" type="button" data-s="${esc(c.source)}" data-t="${esc(c.source_table)}" data-r="${esc(c.source_row_id)}">
+    <span><b>${esc(c.table)}</b> ${esc(c.key)}${c.supports ? ` <span class="meta">for ${esc(c.supports)}</span>` : ""}</span>
+    <code>${esc(c.source)} / ${esc(c.source_table)} / row ${esc(c.source_row_id)}</code></button>`).join("")}</div>
+  <div id="tr"></div>`;
+}
+
+async function trace(b) {
+  const box = $("#tr");
+  box.innerHTML = `<div class="trace"><span class="spin"></span> Reading the original file…</div>`;
+  const q = new URLSearchParams({source: b.dataset.s, table: b.dataset.t, row: b.dataset.r});
+  const t = await fetch("/api/trace?" + q).then(r => r.json());
+  if (!t.found) { box.innerHTML = `<div class="trace"><b>Not found</b> in the original files. ${esc(t.error || "")}</div>`; return; }
+  box.innerHTML = `<div class="trace"><h4>✓ Found in ${esc(t.source)} / ${esc(t.file)} / row ${esc(t.source_row_id)}: original record, before cleaning</h4>
+    <div class="kv">${Object.entries(t.raw).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div>
+    ${t.changes.length ? `<div class="chg"><b>Cleaning</b>${t.changes.map(c => `<div>${esc(c.raw_column)}: <s>${esc(c.raw_value)}</s> → <i>${esc(c.clean_value)}</i> <span class="meta">(${esc(c.rule)})</span></div>`).join("")}</div>` : ""}
+    ${t.links.length ? `<div class="chg"><b>Matching</b>${t.links.map(l => `<div>${esc(l.field)} “${esc(l.raw_value)}” → <i>${esc(l.canonical_id ?? "unlinked")}</i> <span class="meta">(${esc(l.method)}, confidence ${esc(l.confidence)})</span></div>`).join("")}</div>` : ""}
+  </div>`;
+}
+
+$("#f").onsubmit = e => { e.preventDefault(); ask(); };
+info();
+if (location.hash.length > 1) { $("#q").value = decodeURIComponent(location.hash.slice(1)); ask(); }
+</script>
+</body>
+</html>

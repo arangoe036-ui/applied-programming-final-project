@@ -31,11 +31,11 @@ This follows the **CruX Team Work Plan** exactly. Person A owns everything that 
 | 1 | With B: repo and task board; agree on the clean DB schema and the answer format; decide the company and hidden answers | Schema contract signed off; answer format agreed | Schema draft ready → `docs/contracts/unified_schema.md`. Company = Bramblecote Software. Overloaded = 1.25× team median |
 | 2 | Create the fake data and the mess | One command builds sources + answer key; every planted fact passes its check | **Done** → `python -m crux.generator --seed 7` (35/35 checks, 12 tests) |
 | 3 | Read the DB, spreadsheets and ticket files; clean; match people (and customers); load one clean DB | `crux ingest` builds `crux.duckdb` in the contract schema; entity-matching F1 measured against `entity_truth.csv` | **Done** → `crux ingest` + `crux evaluate` (F1 0.9999 at seed 7, 35/35 planted facts still recoverable from crux.duckdb, 24 tests). See `docs/pipeline.md` |
-| 4 | **With B:** first full answer working end to end (most important checkpoint). 15-min "is the workload fair?" check | 5 questions answered with SQL + source rows | |
-| 5 | Build the scoring script (B reviews). Review B's first 50 test questions. Swap: start tests for B's query checker. First scores | One command prints scores + per-question CSV | |
-| 6 | Proof in answers: every row traces back to its source file and row. Improve from mistakes. Finish the swap | Citations checkable for every answer | |
-| 7 | Find and fix common mistakes. Ablation: remove cleaning (and matching) to show they matter | Ablation table | |
-| 8 | Write the report's first half, prepare the demo, rehearse together | Demo rehearsed | |
+| 4 | **With B:** first full answer working end to end (most important checkpoint). 15-min "is the workload fair?" check | 5 questions answered with SQL + source rows | Done: `crux ask` answers end to end on `crux.duckdb` with SQL + source rows |
+| 5 | Build the scoring script (B reviews). Review B's first 50 test questions. Swap: start tests for B's query checker. First scores | One command prints scores + per-question CSV | Done: `crux score` (per-question CSV + summary); question sets v1/v2/v3 reviewed; checker tests in `tests/test_qa.py` |
+| 6 | Proof in answers: every row traces back to its source file and row. Improve from mistakes. Finish the swap | Citations checkable for every answer | Done: every citation found in the original files (2,034/2,034 on v3); `crux ask --verify`, `crux trace` |
+| 7 | Find and fix common mistakes. Ablation: remove cleaning (and matching) to show they matter | Ablation table | Done: `docs/ablation.md` (QA 98.8% full → 52.9% no cleaning → 77.6% no matching → 45.9% neither; noise 0/1/2) |
+| 8 | Write the report's first half, prepare the demo, rehearse together | Demo rehearsed | Drafts: `docs/report.md`, `docs/demo.md` (rehearsal still to do) |
 
 **If we fall behind** (no full answer by week 4): drop the extras (second industry, embedding-based matching, public benchmark) and cut the test set to about 60 questions.
 

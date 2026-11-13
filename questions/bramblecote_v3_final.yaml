@@ -1,0 +1,860 @@
+version: 3
+company: bramblecote
+as_of: '2025-12-31'
+questions:
+  # ---------------------------------------------------------------- easy
+  - id: f001
+    question: "How many people do we currently have in the London office?"
+    category: org
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM employees
+      WHERE office = 'London' AND is_active
+    notes: "Headcount = active employees."
+
+  - id: f002
+    question: "What's the current headcount on Riverbed?"
+    category: teams
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM employees
+      WHERE team_id = 'DATA' AND is_active
+    notes: "Riverbed = Data Engineering (DATA). Headcount = active employees."
+
+  - id: f003
+    question: "Who runs the Gatehouse team?"
+    category: lookup
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [full_name]
+    gold_sql: |
+      SELECT e.full_name
+      FROM teams t JOIN employees e ON e.employee_id = t.manager_id
+      WHERE t.team_id = 'SEC'
+    notes: "Gatehouse = Security (SEC); 'runs' = teams.manager_id."
+
+  - id: f004
+    question: "When is Kite supposed to wrap up?"
+    category: projects
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [target_end_date]
+    gold_sql: |
+      SELECT target_end_date
+      FROM projects
+      WHERE project_id = 'KIT'
+    notes: "Kite = Public API v2 (KIT); 'wrap up' = target_end_date."
+
+  - id: f005
+    question: "How many support tickets are still open right now?"
+    category: tickets
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM tickets
+      WHERE status IN ('new','open','pending_customer','pending_vendor')
+    notes: "Open ticket = new/open/pending_customer/pending_vendor."
+
+  - id: f006
+    question: "How many enterprise customers do we have?"
+    category: customers
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM customers
+      WHERE segment = 'enterprise'
+    notes: "Customers after duplicate accounts are merged."
+
+  - id: f007
+    question: "How many tasks are sitting in Blocked status at the moment?"
+    category: workload
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM tasks
+      WHERE status = 'blocked'
+    notes: "All projects."
+
+  - id: f008
+    question: "Which of our projects are already finished?"
+    category: projects
+    difficulty: easy
+    answer_type: set
+    key_columns: [project_id]
+    gold_sql: |
+      SELECT project_id, name, codename
+      FROM projects
+      WHERE status = 'completed'
+      ORDER BY project_id
+    notes: "Finished = projects.status 'completed'."
+
+  - id: f009
+    question: "Who is the owner of Project Osprey?"
+    category: lookup
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [full_name]
+    gold_sql: |
+      SELECT e.full_name
+      FROM projects p JOIN employees e ON e.employee_id = p.owner_id
+      WHERE p.project_id = 'OSP'
+    notes: "Osprey = Data Warehouse Modernization (OSP)."
+
+  - id: f010
+    question: "How many open tasks does Falcon have?"
+    category: projects
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM tasks
+      WHERE project_id = 'FAL'
+        AND status IN ('todo','in_progress','in_review','blocked')
+    notes: "Falcon = FAL. Open task = todo/in_progress/in_review/blocked."
+
+  - id: f011
+    question: "How many teams sit under Engineering?"
+    category: org
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM teams
+      WHERE department_id = 'ENG'
+    notes: ""
+
+  - id: f012
+    question: "Can you list everyone currently on Sieve?"
+    category: teams
+    difficulty: easy
+    answer_type: set
+    key_columns: [employee_id]
+    gold_sql: |
+      SELECT employee_id, full_name, title
+      FROM employees
+      WHERE team_id = 'QA' AND is_active
+      ORDER BY employee_id
+    notes: "Sieve = Quality Assurance (QA). Current = active employees."
+
+  - id: f013
+    question: "How many customers are based in APAC?"
+    category: customers
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM customers
+      WHERE region = 'APAC'
+    notes: "Customers with unknown region are not counted."
+
+  - id: f014
+    question: "How many high-priority tickets are still unresolved?"
+    category: tickets
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM tickets
+      WHERE priority = 'high'
+        AND status IN ('new','open','pending_customer','pending_vendor')
+    notes: "Unresolved = open ticket statuses. High = P2 (no critical tickets are open, so including critical gives the same count)."
+
+  - id: f015
+    question: "How many tasks did we close out last month?"
+    category: time
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM tasks
+      WHERE status = 'done'
+        AND completed_at >= TIMESTAMP '2025-11-01'
+        AND completed_at < TIMESTAMP '2025-12-01'
+    notes: "Last month = November 2025; closed out = done with completed_at in that month."
+
+  - id: f016
+    question: "Which department does Harbor belong to?"
+    category: lookup
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [department_name]
+    gold_sql: |
+      SELECT d.name AS department_name
+      FROM teams t JOIN departments d ON d.department_id = t.department_id
+      WHERE t.team_id = 'AM'
+    notes: "Harbor = Account Management (AM) -> Sales."
+
+  - id: f017
+    question: "How many people have left the company?"
+    category: org
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM employees
+      WHERE NOT is_active
+    notes: "Left = inactive employee records (merged persons)."
+
+  - id: f018
+    question: "How many tickets came in by phone this year?"
+    category: tickets
+    difficulty: easy
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM tickets
+      WHERE channel = 'phone'
+        AND created_at >= TIMESTAMP '2025-01-01'
+        AND created_at < TIMESTAMP '2026-01-01'
+    notes: "This year = calendar 2025."
+
+  # ---------------------------------------------------------------- medium
+  - id: f019
+    question: "Give me a headcount breakdown by office."
+    category: org
+    difficulty: medium
+    answer_type: table
+    key_columns: [office, n]
+    gold_sql: |
+      SELECT office, count(*) AS n
+      FROM employees
+      WHERE is_active AND office IS NOT NULL
+      GROUP BY office
+      ORDER BY office
+    notes: "Active employees; rows with NULL office excluded."
+
+  - id: f020
+    question: "Rank the departments by how many active people they have."
+    category: org
+    difficulty: medium
+    answer_type: ranked
+    key_columns: [department_id, n]
+    gold_sql: |
+      SELECT d.department_id, d.name, count(*) AS n
+      FROM employees e JOIN departments d ON d.department_id = e.department_id
+      WHERE e.is_active
+      GROUP BY d.department_id, d.name
+      ORDER BY n DESC, d.department_id
+    notes: "Departments with zero active employees would not appear (none at seed 7)."
+
+  - id: f021
+    question: "Which team is carrying the most open tasks?"
+    category: workload
+    difficulty: medium
+    answer_type: top1
+    key_columns: [team_id]
+    gold_sql: |
+      SELECT e.team_id, count(*) AS open_tasks
+      FROM tasks t JOIN employees e ON e.employee_id = t.assignee_id
+      WHERE t.status IN ('todo','in_progress','in_review','blocked')
+      GROUP BY e.team_id
+      ORDER BY open_tasks DESC, e.team_id
+      LIMIT 1
+    notes: "Team's tasks = tasks whose assignee is on the team; unassigned tasks excluded."
+
+  - id: f022
+    question: "Break down last quarter's ticket volume by channel."
+    category: tickets
+    difficulty: medium
+    answer_type: table
+    key_columns: [channel, n]
+    gold_sql: |
+      SELECT channel, count(*) AS n
+      FROM tickets
+      WHERE created_at >= TIMESTAMP '2025-07-01'
+        AND created_at < TIMESTAMP '2025-10-01'
+        AND channel IS NOT NULL
+      GROUP BY channel
+      ORDER BY channel
+    notes: "Last quarter = Q3 2025 by created_at; NULL channel excluded."
+
+  - id: f023
+    question: "What's the average resolution time for each ticket priority?"
+    category: tickets
+    difficulty: medium
+    answer_type: table
+    key_columns: [priority, avg_hours]
+    gold_sql: |
+      SELECT priority,
+             avg(epoch(resolved_at - created_at) / 3600.0) AS avg_hours
+      FROM tickets
+      WHERE resolved_at IS NOT NULL AND priority IS NOT NULL
+      GROUP BY priority
+      ORDER BY priority
+    notes: "Resolution time in hours, resolved tickets only; NULL priority excluded."
+
+  - id: f024
+    question: "Which product component generated the most tickets this quarter?"
+    category: tickets
+    difficulty: medium
+    answer_type: top1
+    key_columns: [component]
+    gold_sql: |
+      SELECT component, count(*) AS n
+      FROM tickets
+      WHERE created_at >= TIMESTAMP '2025-10-01'
+        AND created_at < TIMESTAMP '2026-01-01'
+        AND component IS NOT NULL
+      GROUP BY component
+      ORDER BY n DESC, component
+      LIMIT 1
+    notes: "This quarter = Q4 2025. Tickets with unknown component excluded."
+
+  - id: f025
+    question: "Who has the most open tasks on Lighthouse?"
+    category: workload
+    difficulty: medium
+    answer_type: top1
+    key_columns: [employee_id]
+    gold_sql: |
+      SELECT e.employee_id, e.full_name, count(*) AS open_tasks
+      FROM tasks t JOIN employees e ON e.employee_id = t.assignee_id
+      WHERE e.team_id = 'APPS' AND e.is_active
+        AND t.status IN ('todo','in_progress','in_review','blocked')
+      GROUP BY e.employee_id, e.full_name
+      ORDER BY open_tasks DESC, e.employee_id
+      LIMIT 1
+    notes: "Lighthouse = Applications (APPS); active members only."
+
+  - id: f026
+    question: "Who are our five biggest ticket filers this year?"
+    category: customers
+    difficulty: medium
+    answer_type: ranked
+    key_columns: [customer_id, n]
+    gold_sql: |
+      SELECT c.customer_id, c.name, count(*) AS n
+      FROM tickets t JOIN customers c ON c.customer_id = t.customer_id
+      WHERE t.created_at >= TIMESTAMP '2025-01-01'
+        AND t.created_at < TIMESTAMP '2026-01-01'
+      GROUP BY c.customer_id, c.name
+      ORDER BY n DESC, c.customer_id
+      LIMIT 5
+    notes: "Customers ranked by tickets created in 2025; tickets with no customer excluded."
+
+  - id: f027
+    question: "Which account manager looks after the most customers?"
+    category: customers
+    difficulty: medium
+    answer_type: top1
+    key_columns: [employee_id]
+    gold_sql: |
+      SELECT e.employee_id, e.full_name, count(*) AS n_customers
+      FROM customers c JOIN employees e ON e.employee_id = c.account_manager_id
+      GROUP BY e.employee_id, e.full_name
+      ORDER BY n_customers DESC, e.employee_id
+      LIMIT 1
+    notes: "Counts customers by customers.account_manager_id."
+
+  - id: f028
+    question: "How many tickets have come in over the last 30 days?"
+    category: tickets
+    difficulty: medium
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM tickets
+      WHERE created_at >= TIMESTAMP '2025-12-02'
+        AND created_at < TIMESTAMP '2026-01-01'
+    notes: "Last 30 days = 2025-12-02 through 2025-12-31 inclusive."
+
+  - id: f029
+    question: "What's the median time to resolve a billing ticket, in days?"
+    category: tickets
+    difficulty: medium
+    answer_type: scalar
+    key_columns: [median_days]
+    gold_sql: |
+      SELECT median(epoch(resolved_at - created_at) / 86400.0) AS median_days
+      FROM tickets
+      WHERE category = 'billing' AND resolved_at IS NOT NULL
+    notes: "Resolution time = resolved_at - created_at, in days as asked."
+
+  - id: f030
+    question: "How many overdue tasks does each project have?"
+    category: delays
+    difficulty: medium
+    answer_type: table
+    key_columns: [project_id, n]
+    gold_sql: |
+      SELECT project_id, count(*) AS n
+      FROM tasks
+      WHERE status IN ('todo','in_progress','in_review','blocked')
+        AND due_date < DATE '2025-12-31'
+      GROUP BY project_id
+      ORDER BY project_id
+    notes: "Overdue = open and due_date before 2025-12-31. Projects with no overdue tasks do not appear."
+
+  - id: f031
+    question: "How did ticket volume compare on the old help desk versus SupportHub? I mean tickets created before and after the switchover."
+    category: tickets
+    difficulty: medium
+    answer_type: table
+    key_columns: [period, n]
+    gold_sql: |
+      SELECT CASE WHEN created_at < TIMESTAMP '2025-07-01' THEN 'before_cutover'
+                  ELSE 'after_cutover' END AS period,
+             count(*) AS n
+      FROM tickets
+      GROUP BY period
+      ORDER BY period
+    notes: "Split on the 2025-07-01 help desk cutover by created_at (not by source system)."
+
+  - id: f032
+    question: "Which projects are past their target end date but still not completed?"
+    category: projects
+    difficulty: medium
+    answer_type: set
+    key_columns: [project_id]
+    gold_sql: |
+      SELECT project_id, name, codename, target_end_date, status
+      FROM projects
+      WHERE target_end_date < DATE '2025-12-31'
+        AND status <> 'completed'
+      ORDER BY project_id
+    notes: "Past target = target_end_date before the as-of date."
+
+  - id: f033
+    question: "What's the average estimated effort, in hours, for each task type?"
+    category: workload
+    difficulty: medium
+    answer_type: table
+    key_columns: [task_type, avg_estimated_hours]
+    gold_sql: |
+      SELECT task_type, avg(estimated_hours) AS avg_estimated_hours
+      FROM tasks
+      WHERE estimated_hours IS NOT NULL AND task_type IS NOT NULL
+      GROUP BY task_type
+      ORDER BY task_type
+    notes: "Tasks without an estimate ignored; NULL task_type excluded."
+
+  - id: f034
+    question: "How many people did we hire in 2025?"
+    category: org
+    difficulty: medium
+    answer_type: scalar
+    key_columns: [n]
+    gold_sql: |
+      SELECT count(*) AS n
+      FROM employees
+      WHERE hire_date >= DATE '2025-01-01' AND hire_date < DATE '2026-01-01'
+    notes: "All hires in 2025 including any who have since left."
+
+  - id: f035
+    question: "What share of tickets created last quarter were resolved within 24 hours?"
+    category: tickets
+    difficulty: medium
+    answer_type: scalar
+    key_columns: [pct_within_24h]
+    gold_sql: |
+      SELECT 100.0 * avg(CASE WHEN resolved_at IS NOT NULL
+                                   AND resolved_at - created_at <= INTERVAL 24 HOUR
+                              THEN 1 ELSE 0 END) AS pct_within_24h
+      FROM tickets
+      WHERE created_at >= TIMESTAMP '2025-07-01'
+        AND created_at < TIMESTAMP '2025-10-01'
+    notes: "Denominator = all tickets created in Q3 2025; percent."
+
+  - id: f036
+    question: "Which region has the most enterprise accounts?"
+    category: customers
+    difficulty: medium
+    answer_type: top1
+    key_columns: [region]
+    gold_sql: |
+      SELECT region, count(*) AS n
+      FROM customers
+      WHERE segment = 'enterprise' AND region IS NOT NULL
+      GROUP BY region
+      ORDER BY n DESC, region
+      LIMIT 1
+    notes: "Unknown region excluded."
+
+  - id: f037
+    question: "How many hours have people logged against Osprey tasks in total?"
+    category: time
+    difficulty: medium
+    answer_type: scalar
+    key_columns: [total_hours]
+    gold_sql: |
+      SELECT sum(te.hours) AS total_hours
+      FROM time_entries te JOIN tasks t ON t.task_id = te.task_id
+      WHERE t.project_id = 'OSP'
+    notes: "Osprey = OSP; only time entries linked to a task."
+
+  - id: f038
+    question: "For Conduit tickets, what's the split by category?"
+    category: tickets
+    difficulty: medium
+    answer_type: table
+    key_columns: [category, n]
+    gold_sql: |
+      SELECT category, count(*) AS n
+      FROM tickets
+      WHERE component = 'conduit' AND category IS NOT NULL
+      GROUP BY category
+      ORDER BY category
+    notes: "Conduit = integrations component; all of 2025; NULL category excluded."
+
+  - id: f039
+    question: "Which team spent the most hours on the support queue this quarter?"
+    category: time
+    difficulty: medium
+    answer_type: top1
+    key_columns: [team_id]
+    gold_sql: |
+      SELECT e.team_id, sum(te.hours) AS hours
+      FROM time_entries te JOIN employees e ON e.employee_id = te.employee_id
+      WHERE te.activity = 'support_queue'
+        AND te.week_start >= DATE '2025-10-01'
+        AND te.week_start < DATE '2026-01-01'
+      GROUP BY e.team_id
+      ORDER BY hours DESC, e.team_id
+      LIMIT 1
+    notes: "This quarter = Q4 2025, weeks assigned by week_start (Monday)."
+
+  - id: f040
+    question: "Rank the teams by tasks completed this quarter."
+    category: teams
+    difficulty: medium
+    answer_type: ranked
+    key_columns: [team_id, n]
+    gold_sql: |
+      SELECT e.team_id, count(*) AS n
+      FROM tasks t JOIN employees e ON e.employee_id = t.assignee_id
+      WHERE t.status = 'done'
+        AND t.completed_at >= TIMESTAMP '2025-10-01'
+        AND t.completed_at < TIMESTAMP '2026-01-01'
+      GROUP BY e.team_id
+      ORDER BY n DESC, e.team_id
+    notes: "Q4 2025 by completed_at; team via assignee; teams with no completions do not appear."
+
+  - id: f041
+    question: "What does the status breakdown look like for Robin's tasks?"
+    category: projects
+    difficulty: medium
+    answer_type: table
+    key_columns: [status, n]
+    gold_sql: |
+      SELECT status, count(*) AS n
+      FROM tasks
+      WHERE project_id = 'ROB'
+      GROUP BY status
+      ORDER BY status
+    notes: "Robin = Reporting Suite v3 (ROB)."
+
+  - id: f042
+    question: "How many hours did Studio log in meetings last month?"
+    category: time
+    difficulty: medium
+    answer_type: scalar
+    key_columns: [hours]
+    gold_sql: |
+      SELECT sum(te.hours) AS hours
+      FROM time_entries te JOIN employees e ON e.employee_id = te.employee_id
+      WHERE e.team_id = 'DES'
+        AND te.activity = 'meetings'
+        AND te.week_start >= DATE '2025-11-01'
+        AND te.week_start < DATE '2025-12-01'
+    notes: "Studio = Design (DES). Last month = Nov 2025, weeks assigned by week_start."
+
+  - id: f043
+    question: "Which customer has the most open tickets right now?"
+    category: customers
+    difficulty: medium
+    answer_type: top1
+    key_columns: [customer_id]
+    gold_sql: |
+      SELECT c.customer_id, c.name, count(*) AS n
+      FROM tickets t JOIN customers c ON c.customer_id = t.customer_id
+      WHERE t.status IN ('new','open','pending_customer','pending_vendor')
+      GROUP BY c.customer_id, c.name
+      ORDER BY n DESC, c.customer_id
+      LIMIT 1
+    notes: "Open ticket statuses."
+
+  - id: f044
+    question: "How many tasks are overdue across the company, and how many of those are on Falcon?"
+    category: delays
+    difficulty: medium
+    answer_type: table
+    key_columns: [overdue_total, overdue_falcon]
+    gold_sql: |
+      SELECT count(*) AS overdue_total,
+             count(*) FILTER (WHERE project_id = 'FAL') AS overdue_falcon
+      FROM tasks
+      WHERE status IN ('todo','in_progress','in_review','blocked')
+        AND due_date < DATE '2025-12-31'
+    notes: "Two-part; one row. Overdue = open and due before 2025-12-31."
+
+  # ---------------------------------------------------------------- hard
+  - id: f045
+    question: "Who's overloaded right now?"
+    category: workload
+    difficulty: hard
+    answer_type: set
+    key_columns: [employee_id]
+    gold_sql: |
+      WITH open_t AS (
+          SELECT assignee_id, count(*) AS n FROM tasks
+          WHERE status IN ('todo','in_progress','in_review','blocked') GROUP BY 1),
+      emp AS (
+          SELECT e.employee_id, e.full_name, e.team_id, coalesce(o.n, 0) AS open_tasks
+          FROM employees e LEFT JOIN open_t o ON o.assignee_id = e.employee_id
+          WHERE e.is_active),
+      med AS (SELECT team_id, median(open_tasks) AS team_median FROM emp GROUP BY 1)
+      SELECT emp.employee_id, emp.full_name, emp.team_id, emp.open_tasks, med.team_median
+      FROM emp JOIN med USING (team_id)
+      WHERE emp.open_tasks > 1.25 * med.team_median
+      ORDER BY emp.employee_id
+    notes: "Overloaded = active, open tasks > 1.25x median of active teammates (SQL_OVERLOADED)."
+
+  - id: f046
+    question: "Who are the three most overloaded people relative to their teams?"
+    category: workload
+    difficulty: hard
+    answer_type: ranked
+    key_columns: [employee_id]
+    gold_sql: |
+      WITH open_t AS (
+          SELECT assignee_id, count(*) AS n FROM tasks
+          WHERE status IN ('todo','in_progress','in_review','blocked') GROUP BY 1),
+      emp AS (
+          SELECT e.employee_id, e.full_name, e.team_id, coalesce(o.n, 0) AS open_tasks
+          FROM employees e LEFT JOIN open_t o ON o.assignee_id = e.employee_id
+          WHERE e.is_active),
+      med AS (SELECT team_id, median(open_tasks) AS team_median FROM emp GROUP BY 1)
+      SELECT emp.employee_id, emp.full_name, emp.team_id, emp.open_tasks, med.team_median,
+             emp.open_tasks / greatest(med.team_median, 1) AS ratio
+      FROM emp JOIN med USING (team_id)
+      WHERE emp.open_tasks > 1.25 * med.team_median
+      ORDER BY ratio DESC, emp.open_tasks DESC, emp.employee_id
+      LIMIT 3
+    notes: "Ranked by open tasks / max(team median, 1), as in SQL_OVERLOADED."
+
+  - id: f047
+    question: "What's the main reason tasks are running late?"
+    category: delays
+    difficulty: hard
+    answer_type: top1
+    key_columns: [blocker_category]
+    gold_sql: |
+      SELECT blocker_category, count(*) AS n
+      FROM tasks
+      WHERE ((status = 'done' AND CAST(completed_at AS DATE) > due_date)
+             OR (status IN ('todo','in_progress','in_review','blocked') AND due_date < DATE '2025-12-31'))
+        AND blocker_category IS NOT NULL
+      GROUP BY blocker_category
+      ORDER BY n DESC, blocker_category
+      LIMIT 1
+    notes: "Most common blocker_category among delayed tasks; tasks without a blocker note excluded."
+
+  - id: f048
+    question: "Which project is the furthest behind, judging by its delay rate?"
+    category: delays
+    difficulty: hard
+    answer_type: top1
+    key_columns: [project_id]
+    gold_sql: |
+      SELECT project_id, count(*) AS n,
+             avg(CASE WHEN (status = 'done' AND CAST(completed_at AS DATE) > due_date)
+                        OR (status IN ('todo','in_progress','in_review','blocked') AND due_date < DATE '2025-12-31')
+                      THEN 1 ELSE 0 END) AS delay_rate
+      FROM tasks
+      WHERE due_date IS NOT NULL AND status <> 'cancelled'
+      GROUP BY project_id
+      ORDER BY delay_rate DESC, project_id
+      LIMIT 1
+    notes: "Delay rate = delayed share of non-cancelled tasks with a due date."
+
+  - id: f049
+    question: "Which team has the worst delay rate, and what's usually holding them up?"
+    category: delays
+    difficulty: hard
+    answer_type: table
+    key_columns: [team_id, top_blocker]
+    gold_sql: |
+      WITH rates AS (
+          SELECT e.team_id, count(*) AS n,
+                 avg(CASE WHEN (t.status = 'done' AND CAST(t.completed_at AS DATE) > t.due_date)
+                            OR (t.status IN ('todo','in_progress','in_review','blocked') AND t.due_date < DATE '2025-12-31')
+                          THEN 1 ELSE 0 END) AS delay_rate
+          FROM tasks t JOIN employees e ON e.employee_id = t.assignee_id
+          WHERE t.due_date IS NOT NULL AND t.status <> 'cancelled'
+          GROUP BY e.team_id HAVING count(*) >= 30),
+      worst AS (SELECT * FROM rates ORDER BY delay_rate DESC, team_id LIMIT 1),
+      causes AS (
+          SELECT t.blocker_category, count(*) AS n
+          FROM tasks t JOIN employees e ON e.employee_id = t.assignee_id
+          WHERE e.team_id = (SELECT team_id FROM worst) AND t.blocker_category IS NOT NULL
+          GROUP BY 1 ORDER BY n DESC, 1 LIMIT 1)
+      SELECT w.team_id, w.delay_rate, c.blocker_category AS top_blocker, c.n AS blocker_count
+      FROM worst w CROSS JOIN causes c
+    notes: "Two-part, one row. Teams need >= 30 qualifying tasks; top blocker over all the team's tasks with a blocker_category (as in SQL_TEAM_TOP_CAUSE)."
+
+  - id: f050
+    question: "Are any customers hitting the same problem over and over? List the recurring issues."
+    category: customers
+    difficulty: hard
+    answer_type: set
+    key_columns: [customer_id, category, component]
+    gold_sql: |
+      WITH s AS (
+          SELECT customer_id, category, component, created_at,
+                 CASE WHEN created_at - lag(created_at) OVER w <= INTERVAL 21 DAY THEN 0 ELSE 1 END AS new_streak
+          FROM tickets WHERE customer_id IS NOT NULL AND component IS NOT NULL
+          WINDOW w AS (PARTITION BY customer_id, category, component ORDER BY created_at)),
+      g AS (
+          SELECT *, sum(new_streak) OVER (PARTITION BY customer_id, category, component ORDER BY created_at) AS streak_id
+          FROM s),
+      streaks AS (SELECT customer_id, category, component, streak_id, count(*) AS n FROM g GROUP BY ALL)
+      SELECT customer_id, category, component, max(n) AS longest_streak
+      FROM streaks GROUP BY ALL HAVING max(n) >= 5
+      ORDER BY longest_streak DESC, customer_id, category, component
+    notes: "Recurring issue = same customer+category+component, >= 5 consecutive tickets each within 21 days (SQL_RECURRING). Tickets with NULL customer or component excluded. 30 combinations qualify, not only the 8 planted clusters."
+
+  - id: f051
+    question: "There was a Conduit ticket spike after the August release. Which week peaked and how many tickets came in that week?"
+    category: tickets
+    difficulty: hard
+    answer_type: top1
+    key_columns: [week_start, n]
+    gold_sql: |
+      SELECT CAST(date_trunc('week', created_at) AS DATE) AS week_start, count(*) AS n
+      FROM tickets
+      WHERE component = 'conduit'
+      GROUP BY week_start
+      ORDER BY n DESC, week_start
+      LIMIT 1
+    notes: "Weeks start Monday (date_trunc week) by created_at; all Conduit tickets in 2025. Two-part, one row (week of 2025-08-18, close behind is 2025-08-11)."
+
+  - id: f052
+    question: "Show me delay rates by team, worst first."
+    category: delays
+    difficulty: hard
+    answer_type: ranked
+    key_columns: [team_id, delay_rate]
+    gold_sql: |
+      SELECT e.team_id, count(*) AS n,
+             avg(CASE WHEN (t.status = 'done' AND CAST(t.completed_at AS DATE) > t.due_date)
+                        OR (t.status IN ('todo','in_progress','in_review','blocked') AND t.due_date < DATE '2025-12-31')
+                      THEN 1 ELSE 0 END) AS delay_rate
+      FROM tasks t JOIN employees e ON e.employee_id = t.assignee_id
+      WHERE t.due_date IS NOT NULL AND t.status <> 'cancelled'
+      GROUP BY e.team_id HAVING count(*) >= 30
+      ORDER BY delay_rate DESC, e.team_id
+    notes: "Teams with >= 30 qualifying tasks only (SQL_TEAM_DELAY)."
+
+  - id: f053
+    question: "Of the people who are overloaded, who logged the most hours this quarter?"
+    category: workload
+    difficulty: hard
+    answer_type: top1
+    key_columns: [employee_id]
+    gold_sql: |
+      WITH open_t AS (
+          SELECT assignee_id, count(*) AS n FROM tasks
+          WHERE status IN ('todo','in_progress','in_review','blocked') GROUP BY 1),
+      emp AS (
+          SELECT e.employee_id, e.full_name, e.team_id, coalesce(o.n, 0) AS open_tasks
+          FROM employees e LEFT JOIN open_t o ON o.assignee_id = e.employee_id
+          WHERE e.is_active),
+      med AS (SELECT team_id, median(open_tasks) AS team_median FROM emp GROUP BY 1),
+      ov AS (SELECT emp.* FROM emp JOIN med USING (team_id) WHERE emp.open_tasks > 1.25 * med.team_median)
+      SELECT ov.employee_id, ov.full_name, sum(te.hours) AS hours
+      FROM ov JOIN time_entries te ON te.employee_id = ov.employee_id
+      WHERE te.week_start >= DATE '2025-10-01' AND te.week_start < DATE '2026-01-01'
+      GROUP BY ov.employee_id, ov.full_name
+      ORDER BY hours DESC, ov.employee_id
+      LIMIT 1
+    notes: "Overloaded per SQL_OVERLOADED; Q4 2025 hours, all activities, weeks by week_start."
+
+  - id: f054
+    question: "How many of Falcon's tasks are delayed, and what share of those were held up by the vendor?"
+    category: delays
+    difficulty: hard
+    answer_type: table
+    key_columns: [delayed_tasks, vendor_share]
+    gold_sql: |
+      SELECT count(*) AS delayed_tasks,
+             avg(CASE WHEN blocker_category = 'vendor_dependency' THEN 1.0 ELSE 0.0 END) AS vendor_share
+      FROM tasks
+      WHERE project_id = 'FAL'
+        AND ((status = 'done' AND CAST(completed_at AS DATE) > due_date)
+             OR (status IN ('todo','in_progress','in_review','blocked') AND due_date < DATE '2025-12-31'))
+    notes: "Two-part, one row. Share over all delayed Falcon tasks (tasks with no blocker note count as not vendor)."
+
+  # ---------------------------------------------------------------- unanswerable
+  - id: f055
+    question: "What's the parking budget for the Boston office?"
+    category: unanswerable
+    difficulty: medium
+    answer_type: unanswerable
+    key_columns: []
+    gold_sql: null
+    notes: "No budget or facilities data."
+
+  - id: f056
+    question: "What's the average salary on Riverbed?"
+    category: unanswerable
+    difficulty: medium
+    answer_type: unanswerable
+    key_columns: []
+    gold_sql: null
+    notes: "No compensation data; team exists but salary does not."
+
+  - id: f057
+    question: "What's our CSAT score for tickets from Wilson PLC?"
+    category: unanswerable
+    difficulty: medium
+    answer_type: unanswerable
+    key_columns: []
+    gold_sql: null
+    notes: "Customer exists; no satisfaction/survey data."
+
+  - id: f058
+    question: "How much annual recurring revenue do our enterprise customers bring in?"
+    category: unanswerable
+    difficulty: medium
+    answer_type: unanswerable
+    key_columns: []
+    gold_sql: null
+    notes: "No revenue/contract data in CRM export."
+
+  - id: f059
+    question: "How many story points did Pocket complete in their last sprint?"
+    category: unanswerable
+    difficulty: medium
+    answer_type: unanswerable
+    key_columns: []
+    gold_sql: null
+    notes: "No story points or sprints; tasks have estimated_hours only."
+
+  - id: f060
+    question: "How many vacation days has Front Desk taken this year?"
+    category: unanswerable
+    difficulty: medium
+    answer_type: unanswerable
+    key_columns: []
+    gold_sql: null
+    notes: "Timesheet activities have no leave/PTO category."
