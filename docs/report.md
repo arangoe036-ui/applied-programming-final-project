@@ -96,9 +96,9 @@ loader, and exact string matching. Then we scored the same questions:
 
 | Pipeline | Entity F1 | Planted facts | QA accuracy (v1, 85 q) | QA accuracy (v3, 60 q) |
 |---|---|---|---|---|
-| Full | 0.9999 | 35/35 | 98.8% | 96.7% |
+| Full | 0.9999 | 35/35 | 100% | 96.7% |
 | No cleaning | 0.9885 | 27/35 | 52.9% | 48.3% |
-| No matching | 0.9058 | 35/35 | 77.6% | 71.7% |
+| No matching | 0.9058 | 35/35 | 78.8% | 71.7% |
 | Neither | 0.8918 | 27/35 | 45.9% | 40.0% |
 
 What the ablation shows:
@@ -138,7 +138,8 @@ question → company dictionary + time parser → planner → query checker → 
 - **Query checker:** the query must be one SELECT over the 8 contract tables. No logs, no hidden
   schema, no files, no `CURRENT_DATE`, and every column must exist. The connection is read-only, with
   external access off. It warns on empty results, all-NULL columns, and filters on values that never
-  occur.
+  occur. Person A's attack tests (`tests/test_checker_adversarial.py`) try 75 queries on both
+  databases: ways around each rule, plus normal queries that must still run.
 - **Answer** (`docs/contracts/answer_format.md`): the text, SQL, rows, the definitions used, how the
   question was read, warnings, the checks, and citations.
 - **Citations:** `crux ask --verify` re-reads the **original** files and finds each cited record exactly
@@ -166,13 +167,13 @@ measured the result.
 
 | Set | Blind score | After fixing gaps |
 |---|---|---|
-| v1, held-out half | 30/42 (71%) | 84/85 |
+| v1, held-out half | 30/42 (71%) | 85/85 |
 | v2 | 29/40 (72.5%) | 39/40 |
 | v3 (final) | **45/60 (75.0%)** | 58/60 |
 
 **Headline: about 75% of unseen questions are answered correctly** by the offline planner alone. Two
 more results on v3:
-- every answered question had citations, and all 2,034 cited rows were found in the original files;
+- every answered question had citations, and all 2,045 cited rows were found in the original files;
 - no wrong answer was caused by the pipeline's data. Running each gold query on `crux.duckdb` gives the
   same answer as on the answer key.
 
@@ -187,6 +188,9 @@ The blind misses were mostly:
   can match. Matching scores near 1.0 say the pipeline handles *this* mess, not real-world mess.
 - **Agent-written questions.** Being blind to the code removes overfitting, but not shared assumptions
   about phrasing. A set written by people outside the project would be a stronger test.
+- **Repeated questions.** 7 of v3's 60 questions repeat the wording of an earlier set, so the blind 75%
+  slightly overstates performance on new questions. Person A's review of all 185 questions
+  (`docs/question_review.md`) found no wrong gold answers and 10 questions that can be read two ways.
 - **The "after fixing" numbers are not estimates.** Only the blind column is.
 - **One intent per question.** The rule-based planner handles one intent per question. Compound
   questions need the Claude fallback, which is implemented and unit-tested with a fake client but **was
@@ -201,5 +205,5 @@ pip install -e ".[dev]"
 crux generate --seed 7 && crux ingest data/bramblecote/seed7 && crux evaluate data/bramblecote/seed7
 crux score data/bramblecote/seed7 --questions questions/bramblecote_v3_final.yaml
 crux ask data/bramblecote/seed7 "Which team is understaffed?" --verify
-pytest        # 323 tests
+pytest        # 475 tests
 ```

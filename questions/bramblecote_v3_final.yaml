@@ -211,7 +211,7 @@ questions:
       SELECT count(*) AS n
       FROM employees
       WHERE NOT is_active
-    notes: "Left = inactive employee records (merged persons)."
+    notes: "Left = inactive employees (all 21 have a 2025 termination_date). Merged duplicate records never appear as rows."
 
   - id: f018
     question: "How many tickets came in by phone this year?"
@@ -388,7 +388,7 @@ questions:
       SELECT median(epoch(resolved_at - created_at) / 86400.0) AS median_days
       FROM tickets
       WHERE category = 'billing' AND resolved_at IS NOT NULL
-    notes: "Resolution time = resolved_at - created_at, in days as asked."
+    notes: "Resolution time = resolved_at - created_at, in days as asked. Billing = ticket category billing (n=1007), not component Tally, whose handbook name is also Billing (that reading gives 0.90 days)."
 
   - id: f030
     question: "How many overdue tasks does each project have?"
@@ -627,7 +627,7 @@ questions:
       FROM emp JOIN med USING (team_id)
       WHERE emp.open_tasks > 1.25 * med.team_median
       ORDER BY emp.employee_id
-    notes: "Overloaded = active, open tasks > 1.25x median of active teammates (SQL_OVERLOADED)."
+    notes: "Overloaded = active, open tasks > 1.25x median of active teammates (SQL_OVERLOADED). The rule is applied literally: 19 people meet it, 11 of them by one task (2 open tasks against a team median of 1, or 4 against 3); the 8 planted cases are E0037, E0054, E0087, E0141, E0158, E0235, E0289, E0290."
 
   - id: f046
     question: "Who are the three most overloaded people relative to their teams?"
@@ -802,7 +802,7 @@ questions:
       WHERE project_id = 'FAL'
         AND ((status = 'done' AND CAST(completed_at AS DATE) > due_date)
              OR (status IN ('todo','in_progress','in_review','blocked') AND due_date < DATE '2025-12-31'))
-    notes: "Two-part, one row. Share over all delayed Falcon tasks (tasks with no blocker note count as not vendor)."
+    notes: "Two-part, one row. Share over all delayed Falcon tasks (tasks with no blocker note count as not vendor): 51/110 = 0.46. The dictionary term delay_cause counts only delayed tasks that have a note, which gives 51/67 = 0.76."
 
   # ---------------------------------------------------------------- unanswerable
   - id: f055

@@ -31,11 +31,11 @@ This follows the **CruX Team Work Plan** exactly. Person A owns everything that 
 | 1 | With B: repo and task board; agree on the clean DB schema and the answer format; decide the company and hidden answers | Schema contract signed off; answer format agreed | Schema draft ready → `docs/contracts/unified_schema.md`. Company = Bramblecote Software. Overloaded = 1.25× team median |
 | 2 | Create the fake data and the mess | One command builds sources + answer key; every planted fact passes its check | **Done** → `python -m crux.generator --seed 7` (35/35 checks, 12 tests) |
 | 3 | Read the DB, spreadsheets and ticket files; clean; match people (and customers); load one clean DB | `crux ingest` builds `crux.duckdb` in the contract schema; entity-matching F1 measured against `entity_truth.csv` | **Done** → `crux ingest` + `crux evaluate` (F1 0.9999 at seed 7, 35/35 planted facts still recoverable from crux.duckdb, 24 tests). See `docs/pipeline.md` |
-| 4 | **With B:** first full answer working end to end (most important checkpoint). 15-min "is the workload fair?" check | 5 questions answered with SQL + source rows | Done: `crux ask` answers end to end on `crux.duckdb` with SQL + source rows |
-| 5 | Build the scoring script (B reviews). Review B's first 50 test questions. Swap: start tests for B's query checker. First scores | One command prints scores + per-question CSV | Done: `crux score` (per-question CSV + summary); question sets v1/v2/v3 reviewed; checker tests in `tests/test_qa.py` |
-| 6 | Proof in answers: every row traces back to its source file and row. Improve from mistakes. Finish the swap | Citations checkable for every answer | Done: every citation found in the original files (2,034/2,034 on v3); `crux ask --verify`, `crux trace` |
-| 7 | Find and fix common mistakes. Ablation: remove cleaning (and matching) to show they matter | Ablation table | Done: `docs/ablation.md` (QA 98.8% full → 52.9% no cleaning → 77.6% no matching → 45.9% neither; noise 0/1/2) |
-| 8 | Write the report's first half, prepare the demo, rehearse together | Demo rehearsed | Drafts: `docs/report.md`, `docs/demo.md` (rehearsal still to do) |
+| 4 | **With B:** first full answer working end to end (most important checkpoint). 15-min "is the workload fair?" check | 5 questions answered with SQL + source rows | Done: `crux ask` answers end to end on `crux.duckdb` with SQL + source rows (B, PR #1). Fairness check: still to do together |
+| 5 | Build the scoring script (B reviews). Review B's first 50 test questions. Swap: start tests for B's query checker. First scores | One command prints scores + per-question CSV | Done: `crux score` (per-question CSV + summary; first version by B in PR #1, reviewed by A). All 185 questions of v1/v2/v3 reviewed by A: `docs/question_review.md` (0 wrong gold answers). Swap: A's attack tests for B's checker, `tests/test_checker_adversarial.py` (151 tests; found 9 gaps, fixed) |
+| 6 | Proof in answers: every row traces back to its source file and row. Improve from mistakes. Finish the swap | Citations checkable for every answer | Done: every citation found in the original files (2,045/2,045 on v3); `crux ask --verify`, `crux trace` (first version by B in PR #1, reviewed by A) |
+| 7 | Find and fix common mistakes. Ablation: remove cleaning (and matching) to show they matter | Ablation table | Done: `docs/ablation.md` (QA 100% full → 52.9% no cleaning → 78.8% no matching → 45.9% neither, on v1; noise 0/1/2; first version by B in PR #1, re-scored and reviewed by A) |
+| 8 | Write the report's first half, prepare the demo, rehearse together | Demo rehearsed | Drafts by B in PR #1: `docs/report.md`, `docs/demo.md`. A to edit and own the report's first half; rehearsal still to do |
 
 **If we fall behind** (no full answer by week 4): drop the extras (second industry, embedding-based matching, public benchmark) and cut the test set to about 60 questions.
 
@@ -53,3 +53,11 @@ This follows the **CruX Team Work Plan** exactly. Person A owns everything that 
 - Week 6: A: ____ / B: ____
 - Week 7: A: ____ / B: ____
 - Week 8: A: ____ / B: ____
+
+Work done outside the week-by-week order:
+- 2026-11-13, B (PR #1): question answering (company dictionary, time parser, rule-based and Claude planners, query
+  checker, answer format, `crux ask`, web UI), three question sets with gold SQL, and first versions of A's
+  week 5-8 items (scoring script, citation tracing, ablation study, report and demo drafts).
+- 2026-11-15, A (review of PR #1): reviewed all 185 questions (`docs/question_review.md`); swap task: attack tests
+  for the query checker (found and fixed 9 gaps); CI builds the data and runs every test; agreed the answer format;
+  re-scored the ablation study after the q043 rule change; corrected numbers in the report and docs.
