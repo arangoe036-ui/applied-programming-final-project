@@ -18,6 +18,11 @@ crux score data/bramblecote/seed7 --db <dir>/crux.duckdb --out <dir>/qa_v1
 The code is in `crux/pipeline/ablate.py`. The default pipeline does not use it, and its output is
 byte-for-byte unchanged. Raw numbers are in `docs/ablation_results.json`.
 
+The v1 QA numbers were re-scored on 2026-11-15, after q043's gold answer was changed to follow the breakdown
+rule agreed in `docs/contracts/answer_format.md`. Every database was rebuilt first; scored with the old q043,
+the rebuild reproduced every earlier number exactly. The change moved the full pipeline from 84/85 to 85/85 and
+no-matching up by one question at each noise level; nothing else changed.
+
 ## What each ablation removes
 
 **No cleaning** (`NaiveCleaner`) works like a plain typed loader. It keeps values as they come, except
@@ -55,9 +60,9 @@ repeats are loaded.
 
 | Pipeline | Entity F1 | Duplicates found, people (P / R) | Duplicates found, customers (P / R) | Cells equal | Planted facts | Business answers identical | QA accuracy (v1) |
 |---|---|---|---|---|---|---|---|
-| Full | **0.9999** | 1.00 / 1.00 (6 merged) | 1.00 / 1.00 (14) | **100.00%** | **35/35** | 4/5 | **84/85 = 98.8%** |
+| Full | **0.9999** | 1.00 / 1.00 (6 merged) | 1.00 / 1.00 (14) | **100.00%** | **35/35** | 4/5 | **85/85 = 100%** |
 | No cleaning | 0.9885 | 1.00 / 1.00 (6) | 1.00 / 0.79 (11) | 75.83% | 27/35 | 0/5 | 45/85 = 52.9% |
-| No matching | 0.9058 | – / 0.00 (0 merged) | – / 0.00 (0) | 99.06% | 35/35 | 3/5 | 66/85 = 77.6% |
+| No matching | 0.9058 | – / 0.00 (0 merged) | – / 0.00 (0) | 99.06% | 35/35 | 3/5 | 67/85 = 78.8% |
 | Neither | 0.8918 | – / 0.00 (0) | – / 0.00 (0) | 73.42% | 27/35 | 0/5 | 39/85 = 45.9% |
 
 These rows are the effect on time entries, the table most affected (truth: 48,542 rows, 517,183 hours):
@@ -93,22 +98,22 @@ Every pipeline variant was run on each:
 
 | Noise | Full: entity F1 | Full: cells equal | Full: QA | No cleaning: QA | No matching: entity F1 | No matching: QA | Neither: QA |
 |---|---|---|---|---|---|---|---|
-| 0 | 1.0000 | 100.00% | 84/85 (98.8%) | 50/85 (58.8%) | 0.9875 | 80/85 (94.1%) | 49/85 (57.6%) |
-| 1 | 0.9999 | 100.00% | 84/85 (98.8%) | 45/85 (52.9%) | 0.9058 | 66/85 (77.6%) | 39/85 (45.9%) |
-| 2 | 0.9997 | 99.99% | 84/85 (98.8%) | 43/85 (50.6%) | 0.8650 | 69/85 (81.2%) | 38/85 (44.7%) |
+| 0 | 1.0000 | 100.00% | 85/85 (100%) | 50/85 (58.8%) | 0.9875 | 81/85 (95.3%) | 49/85 (57.6%) |
+| 1 | 0.9999 | 100.00% | 85/85 (100%) | 45/85 (52.9%) | 0.9058 | 67/85 (78.8%) | 39/85 (45.9%) |
+| 2 | 0.9997 | 99.99% | 85/85 (100%) | 43/85 (50.6%) | 0.8650 | 70/85 (82.4%) | 38/85 (44.7%) |
 
 The full pipeline passes 35/35 planted facts at every noise level. The variants without cleaning
 pass 27–28/35.
 
 ## Interpretation
 
-Cleaning matters most. Without it, QA accuracy falls from 98.8% to 52.9%, and none of the 5 business
+Cleaning matters most. Without it, QA accuracy falls from 100% to 52.9%, and none of the 5 business
 answers match the answer key. The biggest causes are format problems:
 - Every London timesheet row is lost, because its week dates are written `dd/mm/yyyy`.
 - Unmapped activity and status labels (`mtg`, `won't do`, `p3`) never match the handbook codes the
   questions use.
 
-Without matching, entity F1 falls from 0.9999 to 0.906 and QA accuracy to 77.6%:
+Without matching, entity F1 falls from 0.9999 to 0.906 and QA accuracy to 78.8%:
 - 16,187 name mentions stay unlinked. These are nicknames, preferred names, typos and accents.
 - No duplicate person or customer is merged.
 - 3,431 repeated timesheet rows are counted twice.
@@ -117,8 +122,8 @@ Matching still matters with no random noise. At noise 0, exact matching loses 2,
 QA answers. The pipeline is built for structural mess (name order, preferred names, repeated monthly
 exports), not just for random typos.
 
-The full pipeline holds 98.8% at all three noise levels. The ablated variants mostly get worse as
-noise grows. One exception: no-matching scores 69 at noise 2 against 66 at noise 1. The question set
+The full pipeline holds 100% at all three noise levels. The ablated variants mostly get worse as
+noise grows. One exception: no-matching scores 70 at noise 2 against 67 at noise 1. The question set
 is small and each noise level is a different random draw, so differences of a few questions are noise.
 
 Some numbers flatter the ablations:

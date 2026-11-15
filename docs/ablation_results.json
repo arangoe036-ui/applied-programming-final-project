@@ -37,14 +37,14 @@
         "tasks_rows": 2000,
         "tickets_rows": 10000,
         "qa_v1": {
-          "correct": 84,
+          "correct": 85,
           "total": 85,
-          "accuracy": 0.9882,
+          "accuracy": 1.0,
           "wrong_because_of_pipeline_data": 0,
           "by_difficulty": {
             "easy": "26/26",
             "hard": "20/20",
-            "medium": "38/39"
+            "medium": "39/39"
           }
         }
       },
@@ -131,14 +131,14 @@
         "tasks_rows": 2000,
         "tickets_rows": 10066,
         "qa_v1": {
-          "correct": 66,
+          "correct": 67,
           "total": 85,
-          "accuracy": 0.7765,
-          "wrong_because_of_pipeline_data": 19,
+          "accuracy": 0.7882,
+          "wrong_because_of_pipeline_data": 18,
           "by_difficulty": {
             "easy": "21/26",
             "hard": "14/20",
-            "medium": "31/39"
+            "medium": "32/39"
           }
         }
       },
@@ -227,14 +227,14 @@
         "tasks_rows": 2000,
         "tickets_rows": 10000,
         "qa_v1": {
-          "correct": 84,
+          "correct": 85,
           "total": 85,
-          "accuracy": 0.9882,
+          "accuracy": 1.0,
           "wrong_because_of_pipeline_data": 0,
           "by_difficulty": {
             "easy": "26/26",
             "hard": "20/20",
-            "medium": "38/39"
+            "medium": "39/39"
           }
         }
       },
@@ -321,14 +321,14 @@
         "tasks_rows": 2000,
         "tickets_rows": 10066,
         "qa_v1": {
-          "correct": 80,
+          "correct": 81,
           "total": 85,
-          "accuracy": 0.9412,
+          "accuracy": 0.9529,
           "wrong_because_of_pipeline_data": 4,
           "by_difficulty": {
             "easy": "24/26",
             "hard": "20/20",
-            "medium": "36/39"
+            "medium": "37/39"
           }
         }
       },
@@ -417,14 +417,14 @@
         "tasks_rows": 2000,
         "tickets_rows": 10000,
         "qa_v1": {
-          "correct": 84,
+          "correct": 85,
           "total": 85,
-          "accuracy": 0.9882,
+          "accuracy": 1.0,
           "wrong_because_of_pipeline_data": 0,
           "by_difficulty": {
             "easy": "26/26",
             "hard": "20/20",
-            "medium": "38/39"
+            "medium": "39/39"
           }
         }
       },
@@ -511,14 +511,14 @@
         "tasks_rows": 2000,
         "tickets_rows": 10066,
         "qa_v1": {
-          "correct": 69,
+          "correct": 70,
           "total": 85,
-          "accuracy": 0.8118,
-          "wrong_because_of_pipeline_data": 16,
+          "accuracy": 0.8235,
+          "wrong_because_of_pipeline_data": 15,
           "by_difficulty": {
             "easy": "20/26",
             "hard": "18/20",
-            "medium": "31/39"
+            "medium": "32/39"
           }
         }
       },
@@ -575,5 +575,6 @@
     "0": "seed7_noise0",
     "1": "seed7",
     "2": "seed7_noise2"
-  }
+  },
+  "qa_v1_rescored": "2026-11-15: every database rebuilt and v1 re-scored after q043's gold answer followed the breakdown rule agreed in docs/contracts/answer_format.md. With the old q043 the rebuild reproduced every earlier number."
 }

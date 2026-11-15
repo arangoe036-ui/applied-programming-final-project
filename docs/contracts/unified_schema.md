@@ -93,5 +93,5 @@ These are used by the generator to plant the hidden answers. Person B owns the f
 ## To agree in Week 1
 - [ ] Table and column names above
 - [ ] ID rules (lowest ID wins for duplicates; migrated tickets keep `HD-` IDs)
-- [ ] Answer format (Person B drafts: answer text, SQL, rows with provenance, definitions used, warnings)
+- [x] Answer format: Person B's draft accepted by Person A, see `docs/contracts/answer_format.md`
 - [ ] Recurring-issue definition

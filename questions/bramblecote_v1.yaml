@@ -538,10 +538,11 @@ questions:
     key_columns: [region]
     terms: [customer_region]
     gold_sql: |
-      SELECT coalesce(c.region, 'unknown') AS region, count(*) AS n_tickets
+      SELECT c.region, count(*) AS n_tickets
       FROM tickets t JOIN customers c USING (customer_id)
+      WHERE c.region IS NOT NULL
       GROUP BY 1 ORDER BY n_tickets DESC, region
-    notes: "Customers with missing region grouped as 'unknown'."
+    notes: "Customers with no region are left out (the answer warns about them), per the breakdown rule agreed in docs/contracts/answer_format.md."
 
   - id: q044
     question: "On average, how many tickets does a customer in each segment open?"
@@ -753,7 +754,7 @@ questions:
              round(avg(epoch(resolved_at - created_at)) / 3600.0, 1) AS avg_resolution_hours
       FROM tickets WHERE resolved_at IS NOT NULL
       GROUP BY 1 ORDER BY 1
-    notes: "Split by ticket creation date relative to 2025-07-01."
+    notes: "Split by ticket creation date relative to 2025-07-01, although the question says resolved: the cutover splits tickets by the tool they were created in (every SUP- ticket was created on or after 2025-07-01 00:00 UTC). Split by resolved_at instead: after 79.8 h, before 56.5 h."
 
   - id: q060
     question: "How many tasks did Lighthouse close out this quarter?"
@@ -933,7 +934,7 @@ questions:
              OR (status IN ('todo','in_progress','in_review','blocked') AND due_date < DATE '2025-12-31'))
         AND blocker_category IS NOT NULL
       GROUP BY 1 ORDER BY n DESC, blocker_category
-    notes: "Blocker categories among delayed tasks, most frequent first."
+    notes: "Blocker categories among delayed tasks, most frequent first. scope_change and waiting_on_customer tie at 22 (positions 4 and 5); either order is correct."
 
   - id: q069
     question: "Which project is furthest behind?"
