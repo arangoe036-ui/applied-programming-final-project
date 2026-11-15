@@ -248,6 +248,7 @@ def _out(sql, answerable=True):
 
 
 def test_llm_plan_is_checked_and_repaired(db, monkeypatch):
+    pytest.importorskip("anthropic")  # optional extra: pip install -e ".[llm]" (CI installs it)
     e = Engine(db, use_llm=False)
     fake = FakeClient([_out("SELECT count(*) AS n FROM pipeline.changes"), _out("SELECT count(*) AS n FROM tasks")])
     e.planner.llm = LLMPlanner(e.d, client=fake)
@@ -261,6 +262,7 @@ def test_llm_plan_is_checked_and_repaired(db, monkeypatch):
 
 
 def test_llm_unanswerable(db, monkeypatch):
+    pytest.importorskip("anthropic")  # optional extra: pip install -e ".[llm]" (CI installs it)
     e = Engine(db, use_llm=False)
     e.planner.llm = LLMPlanner(e.d, client=FakeClient([_out("", answerable=False)]))
     monkeypatch.setattr(e.planner.template, "plan", lambda q: None)
