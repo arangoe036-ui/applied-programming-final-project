@@ -34,7 +34,7 @@ question ─▶ dictionary + time parser ─▶ planner ─▶ query checker ─
 | Time parser | `crux/qa/timeparse.py` | Calendar meaning relative to the as-of date: `last quarter` = Q3 2025, `last 90 days` = 2025-10-03..12-31, `since the cutover`, `between Aug 11 and Sep 1` (both days included) |
 | Template planner | `crux/qa/templates.py` | Deterministic intents: overloaded, recurring issues, ticket spike, understaffed team, delay causes, project/team delay rate, lookups (manager, owner, account manager), resolution time, hours, and a general count / list / top-N / breakdown / threshold builder. Each plan also has `evidence_sql` that returns the source rows |
 | LLM planner | `crux/qa/planner.py` | Claude (`claude-opus-5-5`, structured output) gets the schema + dictionary and returns SQL, evidence SQL, terms used and assumptions. Used only when the template planner can't read the question and an Anthropic credential exists (`--llm auto`, the default). If the checker rejects its SQL, the error goes back once for a repair. `pip install -e ".[llm]"` |
-| Query checker | `crux/qa/checker.py` | Blocks anything that is not one SELECT over the 8 contract tables, uses the wall clock, or names a missing column. Warns on empty results, all-NULL columns and filters on values that never occur |
+| Query checker | `crux/qa/checker.py` | Blocks anything that is not one SELECT over the 8 contract tables (including SHOW / DESCRIBE / SUMMARIZE and CTEs named after hidden objects), uses the wall clock, or names a missing column. Attack tests: `tests/test_checker_adversarial.py`. Warns on empty results, all-NULL columns and filters on values that never occur |
 | Answer | `crux/qa/answer.py`, `crux/qa/engine.py` | See `docs/contracts/answer_format.md` |
 | Citations | `crux/qa/trace.py` | Follows each cited row back to the original file and shows its cleaning and matching (`crux ask ... --verify`, `crux trace`) |
 
@@ -44,7 +44,7 @@ question ─▶ dictionary + time parser ─▶ planner ─▶ query checker ─
 
 | Question set | Written by | First (blind) score | After tuning |
 |---|---|---|---|
-| `bramblecote_v1.yaml` (85): odd ids used as dev, even ids held out | agent blind to the code | even half 30/42 (71%) | 84/85 |
+| `bramblecote_v1.yaml` (85): odd ids used as dev, even ids held out | agent blind to the code | even half 30/42 (71%) | 85/85 |
 | `bramblecote_v2_holdout.yaml` (40) | 2nd agent, blind to the code and v1 | **29/40 (72.5%)** | 39/40 |
 | `bramblecote_v3_final.yaml` (60) | 3rd agent, blind to the code and every earlier set | **45/60 (75.0%)** | 58/60 |
 
@@ -52,7 +52,7 @@ question ─▶ dictionary + time parser ─▶ planner ─▶ query checker ─
 phrasings. Each set was scored blind once and then used to fix *general* gaps, so the "after tuning"
 column is not an estimate of accuracy on new questions. A blind v4 set would be needed to measure the gain.
 
-On v3 (final planner), every answered question has citations, and all 2,034 cited rows were found in the
+On v3 (final planner), every answered question has citations, and all 2,045 cited rows were found in the
 original source files (`crux/qa/trace.py`). The two v3 misses left are compound questions ("how many are
 overdue, and how many of those are on Falcon?") that need two numbers; that's what the Claude fallback is for.
 

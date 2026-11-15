@@ -2,7 +2,9 @@
 
 Before running (blocking: a failed check means the query is not run):
 - parses as exactly one statement, and it is a SELECT (DuckDB's own parser, json_serialize_sql)
-- reads only the 8 contract tables in `main` (no pipeline.* logs, no `latent`, no files, no table functions)
+- reads only the 8 contract tables in `main` (no pipeline.* logs, no `latent`, no files, no table functions,
+  no SHOW / DESCRIBE / SUMMARIZE, and no CTE named after a hidden object such as `sqlite_master`, which
+  would let a reference outside the CTE's scope read the real object)
 - every column it names exists in some table it reads (DuckDB binds the query: EXPLAIN)
 - does not use the wall clock (CURRENT_DATE, now(), today() ...): answers are as of the snapshot date
 
@@ -29,7 +31,8 @@ from .answer import Check
 
 ALLOWED = set(schema.TABLES)
 CLOCK_FUNCS = {"current_date", "current_timestamp", "now", "today", "get_current_timestamp",
-               "get_current_time", "current_time", "localtimestamp", "localtime", "transaction_timestamp"}
+               "get_current_time", "current_time", "localtimestamp", "localtime", "transaction_timestamp",
+               "current_localtimestamp", "current_localtime"}
 CATEGORICAL = {
     ("tasks", "status"), ("tasks", "priority"), ("tasks", "task_type"), ("tasks", "blocker_category"),
     ("tickets", "status"), ("tickets", "priority"), ("tickets", "category"), ("tickets", "component"),
@@ -68,6 +71,8 @@ def _walk(node, tables: set, ctes: set, funcs: set, problems: list) -> None:
             tables.add((node.get("schema_name") or "", node.get("catalog_name") or "", node.get("table_name") or ""))
         elif t == "TABLE_FUNCTION":
             problems.append("table functions (read_csv, range, ...) are not allowed")
+        elif t == "SHOW_REF":
+            problems.append("SHOW / DESCRIBE / SUMMARIZE are not allowed")
         elif t in ("FUNCTION", "SQL_VALUE_FUNCTION") or node.get("class") == "FUNCTION":
             name = (node.get("function_name") or node.get("name") or "")
             if isinstance(name, str):
@@ -81,6 +86,14 @@ def _walk(node, tables: set, ctes: set, funcs: set, problems: list) -> None:
     elif isinstance(node, list):
         for v in node:
             _walk(v, tables, ctes, funcs, problems)
+
+
+def _hidden_names(con: duckdb.DuckDBPyConnection) -> set[str]:
+    """Names a query can use without a schema that are not contract tables: system views
+    (sqlite_master, duckdb_tables, pg_class, ...) and any other table or view in `main`."""
+    return {r[0] for r in con.execute(
+        "SELECT lower(view_name) FROM duckdb_views() WHERE schema_name IN ('main', 'pg_catalog') "
+        "UNION SELECT lower(table_name) FROM duckdb_tables() WHERE schema_name = 'main'").fetchall()} - ALLOWED
 
 
 def static_checks(con: duckdb.DuckDBPyConnection, sql: str) -> list[Check]:
@@ -105,6 +118,9 @@ def static_checks(con: duckdb.DuckDBPyConnection, sql: str) -> list[Check]:
     checks.append(Check(name="select_only", passed=True, detail="one SELECT statement"))
     tables, ctes, funcs, problems = set(), set(), set(), []
     _walk(ast["statements"], tables, ctes, funcs, problems)
+    shadowing = sorted(c for c in ctes if c not in ALLOWED and (c in _hidden_names(con) or not re.fullmatch(r"\w+", c)))
+    if shadowing:
+        problems.append(f"CTE name {', '.join(shadowing)} hides a database object or file; rename it")
     bad = sorted(f"{s + '.' if s else ''}{t}" for s, c, t in tables
                  if not ((s in ("", "main")) and c in ("", ) and (t.lower() in ALLOWED or t.lower() in ctes)))
     used = sorted({t.lower() for s, c, t in tables if t.lower() in ALLOWED})

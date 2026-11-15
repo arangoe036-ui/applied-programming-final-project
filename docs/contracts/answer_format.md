@@ -1,6 +1,6 @@
 # Answer format — DRAFT Week-1 contract
 
-**Status:** draft by Person B (Ayan), to review and agree with Person A (Esteban).
+**Status:** drafted by Person B (Ayan); reviewed and accepted by Person A (Esteban) on 2026-11-15.
 **Source of truth in code:** `crux/qa/answer.py` (`Answer`, a pydantic model). If this page and the code disagree, the code wins. Update both.
 
 Every question returns one `Answer`, including questions CruX refuses or fails on. Only the
@@ -27,8 +27,9 @@ Every question returns one `Answer`, including questions CruX refuses or fails o
 
 ## Checks every query passes before it runs
 
-`select_only` (one SELECT statement) · `contract_tables_only` (only the 8 `main` tables: no `pipeline.*`, no `latent`, no files) ·
-`as_of_date` (no `CURRENT_DATE`/`now()`) · `binds` (every table and column exists) · then `runs`, `non_empty` and `citations`.
+`select_only` (one SELECT statement) · `contract_tables_only` (only the 8 `main` tables: no `pipeline.*`, no `latent`, no files, no SHOW / DESCRIBE /
+SUMMARIZE, no CTE named after a hidden object) ·
+`as_of_date` (no `CURRENT_DATE`/`now()`/`current_localtimestamp()` ...) · `binds` (every table and column exists) · then `runs`, `non_empty` and `citations`.
 The connection is read-only, with file and network access turned off.
 
 ## Example (`crux ask data/bramblecote/seed7 "Who manages Riverbed?" --format json`, abridged)
@@ -52,7 +53,8 @@ The connection is read-only, with file and network access turned off.
 }
 ```
 
-## To agree
-- [ ] Field names above
-- [ ] `answer_type` values, and how the scorer compares each one with the gold answer
-- [ ] Breakdowns leave out rows whose group value is missing, and add a warning. v1 question q043 currently expects an `unknown` group instead, so pick one rule
+## Agreed
+- [x] Field names above
+- [x] `answer_type` values, and how the scorer compares each one with the gold answer
+- [x] Breakdowns leave out rows whose group value is missing, and add a warning (what the engine does). v1 question
+  q043's gold answer was changed to follow this rule
