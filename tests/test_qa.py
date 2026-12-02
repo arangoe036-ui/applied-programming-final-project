@@ -337,3 +337,30 @@ def test_web_ui_endpoints(data, db):
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+# ------------------------------------------------------------------ no confident wrong answers off-script
+@pytest.mark.parametrize("question,status", [
+    ("who's the most paying customer", "unanswerable"),      # no revenue data: must not list 450 customers
+    ("which project is the most expensive", "unanswerable"),
+    ("which employee is the most productive", "unanswerable"),
+    ("which customer is the biggest", "failed"),             # 'biggest' by what? say so, don't guess
+    ("who is the best engineer", "failed"),
+    ("is anyone working on two projects", "failed"),
+])
+def test_refuses_instead_of_guessing(eng, question, status):
+    a = eng.ask(question)
+    assert a.status == status and not a.rows, a.answer_text
+
+
+def test_off_script_questions_answer(eng, db):
+    a = eng.ask("which customer complains the most")
+    gold = _gold(db, "SELECT customer_id FROM tickets WHERE customer_id IS NOT NULL GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1")
+    assert a.rows[0]["customer_id"] == gold[0][0]
+    assert eng.ask("what percentage of tasks are bugs").rows[0]["matching"] == \
+        _gold(db, "SELECT count(*) FROM tasks WHERE task_type = 'bug'")[0][0]
+    assert eng.ask("which day of the week gets the most tickets").rows[0]["weekday"] == \
+        _gold(db, "SELECT dayname(created_at) FROM tickets GROUP BY 1 ORDER BY count(*) DESC LIMIT 1")[0][0]
+    assert eng.ask("tell me about Riverbed").rows[0]["team_id"] == "DATA"
+    assert eng.ask("who joined most recently").rows[0]["hired_on"] == \
+        _gold(db, "SELECT max(hire_date) FROM employees WHERE is_active")[0][0]

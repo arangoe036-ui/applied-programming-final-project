@@ -100,6 +100,19 @@ def parse(question: str, as_of: date, cutover: date | None = None) -> Window | N
         s_ = dd + timedelta(days=1) if w == "after" else dd
         return Window(s_, end_incl, m.group(0), f"{s_} to {as_of}")
 
+    # the future, relative to the as-of date: "next week", "next month", "next 30 days"
+    m = re.search(r"\b(next|coming|upcoming)\s+(\d+\s+)?(day|week|month)s?\b", q)
+    if m:
+        n = int(m.group(2)) if m.group(2) else 1
+        if m.group(3) == "week" and not m.group(2):
+            monday = as_of + timedelta(days=7 - as_of.weekday())
+            return Window(monday, monday + timedelta(days=7), m.group(0), f"{monday} to {monday + timedelta(days=6)} (the week after the as-of date)")
+        if m.group(3) == "month" and not m.group(2):
+            s_, e_ = _month(*(lambda d: (d.year, d.month))(_shift_month(date(as_of.year, as_of.month, 1), 1)))
+            return Window(s_, e_, m.group(0), f"{s_:%B %Y} (the month after the as-of date)")
+        days = n * (7 if m.group(3) == "week" else 30 if m.group(3) == "month" else 1)
+        return Window(end_incl, end_incl + timedelta(days=days), m.group(0), f"{end_incl} to {end_incl + timedelta(days=days - 1)}")
+
     # cutover
     if cutover and re.search(r"\b(cutover|cut-over|switch(ed)? (help ?desk|tools?)|migration to supporthub|new help ?desk|supporthub)\b", q):
         if re.search(r"\b(before|prior to|until|old help ?desk|helpdeskly)\b", q):

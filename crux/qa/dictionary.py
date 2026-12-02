@@ -213,7 +213,8 @@ class Dictionary:
             if key in seen:
                 continue
             seen.add(key)
-            pat = r"(?<![\w-])" + re.escape(a if cs else a.lower()).replace(r"\ ", r"[\s_-]+") + r"(?![\w-])"
+            plural = "s?" if not cs and a[-1:].isalpha() and not a.lower().endswith("s") else ""
+            pat = r"(?<![\w-])" + re.escape(a if cs else a.lower()).replace(r"\ ", r"[\s_-]+") + plural + r"(?![\w-])"
             out.append((re.compile(pat), a, k, v, cs))
         self._patterns = out
 

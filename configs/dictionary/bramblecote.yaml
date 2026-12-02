@@ -102,15 +102,18 @@ terms:
 # CruX says so instead of guessing.
 not_in_data:
   salary: [salary, salaries, pay, compensation, wage, wages, bonus, payroll, earn, earns, paid]
-  revenue: [revenue, sales figures, arr, mrr, profit, deal size, contract value, invoice amount, price, pricing, churn rate]
+  revenue: [revenue, sales figures, arr, mrr, profit, deal size, contract value, invoice amount, price, pricing, churn rate,
+            paying, pays, pay us, paid us, valuable, lifetime value, ltv, worth, expensive, cost, costs, spends, earns us, income, sales]
   satisfaction: [satisfaction, csat, nps, happy, sentiment, rating, ratings, review score, feedback score]
   personal: [age, gender, birthday, date of birth, home address, phone number, ethnicity, marital]
-  performance_review: [performance review, performance rating, promotion, promoted, pip]
+  performance_review: [performance review, performance rating, promotion, promoted, pip, best performing, top performer,
+                       performing, productive, productivity, most efficient, efficiency, skill, skills, talented]
   budget: [budget, spend, spending, cost of the project, money]
   agile_metrics: [story points, story point, sprint, sprints, velocity, burndown, epics]
   facilities: [rent, lease, parking, office space, desks, square feet, utilities]
   communication: [slack, messages, message, emails sent, zoom, teams messages]
   availability: [vacation, vacations, pto, holiday, holidays, sick leave, out of office, ooo, annual leave]
+  opinion: [should we, should i, recommend, recommendation, advice, advise, opinion, worth hiring, hire next, who to fire, fire]
   forecast: [forecast, predict, prediction, next year, will happen, in 2026]
 
 # How common words map to table values. Keys are canonical values.

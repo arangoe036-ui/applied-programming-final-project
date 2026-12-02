@@ -205,5 +205,5 @@ pip install -e ".[dev]"
 crux generate --seed 7 && crux ingest data/bramblecote/seed7 && crux evaluate data/bramblecote/seed7
 crux score data/bramblecote/seed7 --questions questions/bramblecote_v3_final.yaml
 crux ask data/bramblecote/seed7 "Which team is understaffed?" --verify
-pytest        # 475 tests
+pytest        # 482 tests
 ```

@@ -19,17 +19,23 @@ from urllib.parse import parse_qs, urlparse
 from .engine import Engine
 
 STATIC = Path(__file__).parent / "static"
+# Shown on the home page (each one checked to give a good answer; the salary one shows an honest refusal)
 EXAMPLES = [
-    "Who is the most overloaded person on Lighthouse?",
-    "What's holding Riverbed up the most?",
-    "Which team has the worst delay rate, and what's the leading blocker behind its delayed tasks?",
-    "Which customers keep reporting the same problem?",
-    "When was the incident spike on Conduit?",
-    "Is Falcon on track?",
-    "How many hours did Bedrock log last quarter?",
-    "Who are our five biggest ticket filers this year?",
-    "What share of tickets created last quarter were resolved within 24 hours?",
-    "What is the average salary on Riverbed?",
+    ("Workload", "Who is overloaded right now?"), ("Workload", "Who is the most overloaded person on Lighthouse?"),
+    ("Delays", "Why are tasks running late?"), ("Teams", "Which team is understaffed?"),
+    ("Projects", "Is Falcon on track?"), ("Projects", "Which project is most behind schedule?"),
+    ("Customers", "Which customers keep reporting the same problem?"), ("Support", "When was the incident spike on Conduit?"),
+    ("Teams", "Tell me about Riverbed"), ("Projects", "How is Falcon doing?"),
+    ("Customers", "Which customer complains the most?"), ("Support", "What is the most common ticket category?"),
+    ("Support", "Which day of the week gets the most tickets?"), ("Support", "How long does it take to close a ticket, in days?"),
+    ("Support", "Who resolved tickets the fastest?"), ("Time", "How many hours did Bedrock log last quarter?"),
+    ("People", "Who manages the most people?"), ("People", "Who joined most recently?"),
+    ("Support", "What's the oldest open ticket?"), ("People", "How many people left the company this year?"),
+    ("Delays", "What's holding Riverbed up the most?"), ("Workload", "Which team has the most open tasks?"),
+    ("Delivery", "What percentage of tasks are bugs?"), ("Delivery", "How many tasks are due next week?"),
+    ("Projects", "Who owns Osprey?"), ("Customers", "Which region has the most customers?"),
+    ("Support", "What share of this quarter's tickets came in over chat?"), ("Support", "Who handles the most tickets?"),
+    ("Support", "Which product area has the most bugs?"), ("Honesty", "What's the average salary on Riverbed?"),
 ]
 
 
@@ -52,7 +58,29 @@ class App:
         with self._lock:
             ans = self.engine.ask(question)
         out = ans.model_dump(mode="json")
-        out["llm_available"] = self.engine.planner.llm is not None
+        out["read_as"] = self.read_as(question, ans)
+        return out
+
+    def read_as(self, question: str, ans) -> list[str]:
+        """How the question was understood, in plain words: '"Lighthouse" = Applications team (APPS)'."""
+        from .templates import parse
+        d = self.engine.d
+        kind_names = {"team": "team", "department": "department", "project": "project", "component": "product component",
+                      "category": "ticket category", "customer": "customer", "employee": "employee", "blocker": "blocker",
+                      "value:priority": "priority", "value:ticket_status": "ticket status", "value:task_status": "task status",
+                      "value:channel": "channel", "value:segment": "segment", "value:region": "region", "value:office": "office",
+                      "value:activity": "timesheet activity", "value:project_status": "project status"}
+        out, seen = [], set()
+        for m in parse(question, d).mentions:
+            if (m.kind, m.value) in seen or m.kind not in kind_names:
+                continue
+            seen.add((m.kind, m.value))
+            label = d.label(m.kind, m.value) if not m.kind.startswith("value:") else str(m.value).replace("_", " ")
+            name = kind_names[m.kind]
+            what = f"{label} ({m.value})" if label != m.value and not m.kind.startswith("value:") else label
+            out.append(f"“{m.text}” = {name} {what}" if m.text.lower() != str(label).lower() else f"{name}: {what}")
+        if ans.interpretation.time_window:
+            out.append(f"time period: {ans.interpretation.time_window}")
         return out
 
     def trace(self, source: str, table: str, row: str) -> dict:
@@ -62,10 +90,32 @@ class App:
             t = self.tracer.trace(source, table, row)
         return json.loads(json.dumps(asdict(t), default=str))
 
+    def stats(self) -> list[dict]:
+        """Live numbers for the home page, read from the database once."""
+        if getattr(self, "_stats", None) is None:
+            from .checker import connect
+            con = connect(self.db)
+            try:
+                q = lambda sql: con.execute(sql).fetchone()[0]
+                systems = q("SELECT count(DISTINCT _source) FROM (SELECT _source FROM employees UNION ALL SELECT _source FROM time_entries "
+                            "UNION ALL SELECT _source FROM customers UNION ALL SELECT _source FROM tickets)")
+                out = [("source systems", systems), ("people", q("SELECT count(*) FROM employees")),
+                       ("timesheet rows", q("SELECT count(*) FROM time_entries")),
+                       ("support tickets", q("SELECT count(*) FROM tickets")), ("customers", q("SELECT count(*) FROM customers"))]
+                try:  # mentions of people, customers, tasks and tickets linked across systems by the pipeline
+                    out.append(("records matched", q("SELECT count(*) FROM pipeline.entity_links WHERE canonical_id IS NOT NULL")))
+                except Exception:
+                    out.append(("tasks", q("SELECT count(*) FROM tasks")))
+            finally:
+                con.close()
+            self._stats = [{"label": k, "value": int(v)} for k, v in out]
+        return self._stats
+
     def info(self) -> dict:
         d = self.engine.d
         return {"company": d.handbook.get("company", {}).get("name", d.company), "as_of": d.as_of,
-                "examples": EXAMPLES, "database": str(self.db), "llm_available": self.engine.planner.llm is not None}
+                "examples": [{"topic": t, "q": q} for t, q in EXAMPLES], "stats": self.stats(),
+                "llm_available": self.engine.planner.llm is not None}
 
 
 def make_handler(app: App):

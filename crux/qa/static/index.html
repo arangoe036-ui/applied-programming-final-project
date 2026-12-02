@@ -6,134 +6,222 @@
 <title>CruX</title>
 <style>
 :root {
-  --bg: #f6f7f9; --panel: #ffffff; --ink: #16181d; --muted: #5c6370; --line: #e3e6eb;
-  --accent: #2f5bd3; --accent-ink: #ffffff; --accent-soft: #e8eefc;
-  --ok: #1f7a4d; --ok-soft: #e4f4ec; --warn: #9a5b00; --warn-soft: #fdf1dd; --bad: #b42318; --bad-soft: #fde8e6;
-  --code: #f1f3f6; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  --bg: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --faint: #9a9aa0; --line: #e4e4e7; --soft: #f6f6f7;
+  --link: #1a5fb4; --button: #1d1d1f; --button-ink: #ffffff; --note: #8a5a00; --code: #f6f6f7;
+  --dot: rgba(29, 29, 31, .09); --glow: rgba(26, 95, 180, .10); --card: #ffffff;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1115; --panel: #171a21; --ink: #e8eaee; --muted: #9aa3b2; --line: #2a2f3a;
-    --accent: #7c9cff; --accent-ink: #0f1115; --accent-soft: #1f2840;
-    --ok: #5fd39a; --ok-soft: #16301f; --warn: #f0b45a; --warn-soft: #33270f; --bad: #ff8a80; --bad-soft: #3a1714;
-    --code: #10131a; --shadow: none;
-  }
+  :root { --bg: #161618; --ink: #ececee; --muted: #a0a0a6; --faint: #74747a; --line: #2e2e33; --soft: #1f1f22;
+          --link: #7fb0ff; --button: #ececee; --button-ink: #161618; --note: #e0b062; --code: #1f1f22;
+          --dot: rgba(236, 236, 238, .08); --glow: rgba(127, 176, 255, .10); --card: #1b1b1e; }
 }
 * { box-sizing: border-box; }
+html, body { overflow-x: hidden; }
 body { margin: 0; background: var(--bg); color: var(--ink);
-  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; }
-header { border-bottom: 1px solid var(--line); background: var(--panel); }
-.wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-header .wrap { display: flex; align-items: baseline; gap: 14px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
-.logo { font-weight: 700; font-size: 20px; letter-spacing: -.02em; }
-.logo span { color: var(--accent); }
-.sub { color: var(--muted); font-size: 13px; }
-main { padding: 26px 0 60px; }
-.ask { display: flex; gap: 10px; }
-.ask input { flex: 1; min-width: 0; font: inherit; font-size: 17px; padding: 13px 15px; border-radius: 10px;
-  border: 1px solid var(--line); background: var(--panel); color: var(--ink); box-shadow: var(--shadow); }
-.ask input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
-button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid transparent; }
-.primary { background: var(--accent); color: var(--accent-ink); padding: 0 22px; font-weight: 600; }
-.primary:disabled { opacity: .6; cursor: wait; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
-.chip { background: var(--panel); border: 1px solid var(--line); color: var(--ink); padding: 5px 11px; font-size: 13px; border-radius: 999px;
-  max-width: 100%; white-space: normal; text-align: left; }
-.answer, .tag, .warn, .trace, .sub { overflow-wrap: anywhere; }
-.card, .pane, .tbl { min-width: 0; max-width: 100%; }
-.cite { flex-wrap: wrap; } .cite code { overflow-wrap: anywhere; }
-.chip:hover { border-color: var(--accent); color: var(--accent); }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); margin-top: 18px; }
-.card > .hd { padding: 14px 18px; border-bottom: 1px solid var(--line); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.card > .bd { padding: 16px 18px; }
-.answer { font-size: 19px; line-height: 1.45; font-weight: 500; }
-.badge { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; }
-.b-answered { background: var(--ok-soft); color: var(--ok); }
-.b-unanswerable, .b-no_data { background: var(--warn-soft); color: var(--warn); }
-.b-failed { background: var(--bad-soft); color: var(--bad); }
-.meta { color: var(--muted); font-size: 13px; }
-.read { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.tag { font-size: 12.5px; background: var(--accent-soft); color: var(--ink); padding: 3px 9px; border-radius: 6px; }
-.tag b { font-weight: 600; }
-.warn { margin: 12px 0 0; padding: 10px 12px; background: var(--warn-soft); color: var(--warn); border-radius: 8px; font-size: 13.5px; }
-.warn ul { margin: 0; padding-left: 18px; }
-.tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line); padding: 0 10px; overflow-x: auto; }
-.tab { background: none; border: none; border-bottom: 2px solid transparent; border-radius: 0; padding: 11px 12px; color: var(--muted); white-space: nowrap; }
-.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
-.tab .n { font-size: 11.5px; color: var(--muted); margin-left: 4px; }
-.pane { padding: 16px 18px; display: none; }
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 20px; }
+header { border-bottom: 1px solid var(--line); position: relative; z-index: 2; background: var(--bg); }
+header .wrap { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 14px; padding-bottom: 14px; flex-wrap: wrap; }
+.brand { font-weight: 650; font-size: 17px; cursor: pointer; }
+.meta { color: var(--muted); font-size: 14px; }
+
+/* ---------- home ---------- */
+.hero { position: relative; padding: 88px 0 28px; text-align: center; }
+.hero::before { content: ""; position: absolute; inset: -40px 0 -120px; z-index: -1; pointer-events: none;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px); background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 35%, #000 30%, transparent 75%);
+          mask-image: radial-gradient(ellipse 60% 70% at 50% 35%, #000 30%, transparent 75%); }
+.hero::after { content: ""; position: absolute; left: 50%; top: 40px; width: 620px; height: 320px; transform: translateX(-50%);
+  z-index: -1; pointer-events: none; background: radial-gradient(closest-side, var(--glow), transparent); }
+.hero h1 { margin: 0 auto; max-width: 760px; font-size: 54px; line-height: 1.06; letter-spacing: -0.035em; font-weight: 680; }
+.hero h1 .soft { color: var(--muted); display: block; }
+.hero p.lede { margin: 18px auto 0; max-width: 560px; color: var(--muted); font-size: 18px; }
+.rise { animation: rise .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+form { display: flex; gap: 8px; }
+.hero form { max-width: 680px; margin: 34px auto 0; }
+input { flex: 1; min-width: 0; font: inherit; font-size: 17px; padding: 10px 12px; border: 1px solid var(--line);
+  border-radius: 6px; background: var(--bg); color: var(--ink); }
+.hero input { font-size: 18px; padding: 15px 16px; border-radius: 10px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05); }
+input:focus { outline: none; border-color: var(--muted); }
+button.ask { font: inherit; font-weight: 600; padding: 0 18px; border: 0; border-radius: 6px; background: var(--button); color: var(--button-ink); cursor: pointer; }
+.hero button.ask { padding: 0 24px; border-radius: 10px; }
+button.ask:disabled { opacity: .5; cursor: default; }
+
+.marquees { margin-top: 30px; display: grid; gap: 12px; }
+.marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.track { display: flex; gap: 12px; width: max-content; animation: slide var(--dur, 70s) linear infinite; }
+.marquee.rev .track { animation-direction: reverse; }
+.marquee:hover .track { animation-play-state: paused; }
+@keyframes slide { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.q { font: inherit; font-size: 15px; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+  padding: 9px 16px; white-space: nowrap; cursor: pointer; transition: border-color .15s, transform .15s; }
+.q:hover { border-color: var(--muted); transform: translateY(-1px); }
+.q .t { color: var(--faint); margin-right: 8px; font-size: 13px; }
+
+.stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 18px 24px; margin: 56px auto 0; max-width: 860px; }
+.stat { text-align: center; min-width: 96px; }
+.stat b { display: block; font-size: 30px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 13.5px; }
+.how { margin: 42px auto 0; max-width: 640px; color: var(--faint); font-size: 14px; text-align: center; }
+
+/* asked: the compact layout */
+body.asked .hero { padding: 36px 0 0; text-align: left; }
+body.asked .hero::before, body.asked .hero::after, body.asked .hero h1, body.asked .hero p.lede,
+body.asked .marquees, body.asked .stats, body.asked .how { display: none; }
+body.asked .hero form { max-width: none; margin: 0; }
+body.asked .hero input { font-size: 17px; padding: 10px 12px; border-radius: 6px; box-shadow: none; }
+body.asked .hero button.ask { padding: 0 18px; border-radius: 6px; }
+.again { margin-top: 10px; font-size: 14px; color: var(--muted); display: none; }
+body.asked .again { display: block; }
+.again a { color: var(--link); text-decoration: none; cursor: pointer; }
+.again a:hover { text-decoration: underline; }
+
+/* ---------- answer ---------- */
+main { padding-bottom: 80px; }
+#out { margin-top: 32px; }
+#out:empty { display: none; }
+.answer { font-size: 19px; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.refused { border-left: 3px solid var(--line); padding-left: 14px; color: var(--muted); }
+.read { margin-top: 8px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
+.notes { margin: 12px 0 0; padding: 0; list-style: none; font-size: 14px; color: var(--note); }
+.tabs { display: flex; gap: 22px; margin-top: 28px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tab { font: inherit; font-size: 15px; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 0; color: var(--muted); cursor: pointer; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--ink); }
+.pane { display: none; padding-top: 16px; }
 .pane.on { display: block; }
-.tbl { overflow-x: auto; }
-table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .03em; }
-td.num { text-align: right; font-variant-numeric: tabular-nums; }
-pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; overflow-x: auto;
-  font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; margin: 0; }
-.row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 10px; flex-wrap: wrap; }
-.ghost { background: none; border: 1px solid var(--line); color: var(--ink); padding: 4px 10px; font-size: 13px; border-radius: 8px; }
-.ghost:hover { border-color: var(--accent); color: var(--accent); }
-dl { margin: 0; } dt { font-weight: 600; margin-top: 10px; } dt:first-child { margin-top: 0; } dd { margin: 2px 0 0; color: var(--muted); }
-.cites { display: grid; gap: 6px; }
-.cite { display: flex; gap: 10px; align-items: center; justify-content: space-between; border: 1px solid var(--line);
-  border-radius: 8px; padding: 7px 10px; font-size: 13px; background: var(--panel); text-align: left; color: var(--ink); width: 100%; }
-.cite:hover { border-color: var(--accent); }
-.cite code { font-size: 12px; color: var(--muted); }
-.trace { margin-top: 12px; border-left: 3px solid var(--accent); padding: 10px 14px; background: var(--code); border-radius: 0 8px 8px 0; font-size: 13px; }
-.trace h4 { margin: 0 0 6px; font-size: 13px; }
-.kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; }
-.kv span:nth-child(odd) { color: var(--muted); }
-.chg { margin-top: 8px; } .chg div { padding: 2px 0; }
-.chg s { color: var(--bad); text-decoration: none; } .chg i { color: var(--ok); font-style: normal; }
-.checks { display: grid; gap: 6px; font-size: 13.5px; }
-.ck { display: flex; gap: 8px; } .ck .s { width: 18px; font-weight: 700; } .ck.p .s { color: var(--ok); } .ck.f .s { color: var(--bad); }
-.empty { color: var(--muted); font-size: 14px; }
-.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: r 0.8s linear infinite; vertical-align: -2px; }
-@keyframes r { to { transform: rotate(360deg); } }
-footer { color: var(--muted); font-size: 12.5px; margin-top: 26px; }
-@media (max-width: 600px) { .ask { flex-direction: column; } .primary { padding: 12px; } .answer { font-size: 17px; } }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: top; }
+th { font-weight: 600; color: var(--muted); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+pre { margin: 0; padding: 14px; background: var(--code); border-radius: 6px; overflow-x: auto;
+  font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.small { font-size: 14px; color: var(--muted); }
+.linkish { font: inherit; background: none; border: 0; padding: 0; color: var(--link); cursor: pointer; text-align: left; }
+.linkish:hover { text-decoration: underline; }
+dl { margin: 0; } dt { font-weight: 600; margin-top: 12px; } dt:first-child { margin-top: 0; } dd { margin: 2px 0 0; color: var(--muted); }
+.trace { margin-top: 16px; padding: 14px 16px; background: var(--soft); border-radius: 6px; font-size: 14.5px; overflow-wrap: anywhere; }
+.trace h4 { margin: 0 0 10px; font-size: 15px; font-weight: 600; }
+.trace table td { white-space: normal; }
+.trace ul { margin: 6px 0 0; padding-left: 18px; }
+.checks li { margin: 3px 0; }
+
+@media (max-width: 640px) {
+  .hero { padding-top: 48px; } .hero h1 { font-size: 36px; } .hero p.lede { font-size: 16px; }
+  form { flex-direction: column; } button.ask, .hero button.ask { padding: 12px; }
+  .answer { font-size: 17px; } .stats { grid-template-columns: repeat(3, 1fr); } .stat b { font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+  .track { animation: none; }
+  .marquee { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="logo">Cru<span>X</span></div>
-  <div class="sub" id="who">Ask questions about your company data. Every answer shows its SQL and its sources.</div>
+  <div class="brand" id="home" title="Home">CruX</div>
+  <div class="meta" id="who"></div>
 </div></header>
 
-<main><div class="wrap">
-  <form class="ask" id="f" autocomplete="off">
-    <input id="q" placeholder="e.g. Who is the most overloaded person on Lighthouse?" aria-label="Question" autofocus>
-    <button class="primary" id="go" type="submit">Ask</button>
-  </form>
-  <div class="chips" id="ex"></div>
-  <div id="out"></div>
-  <footer id="foot"></footer>
-</div></main>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1 class="rise" style="--i:0">Ask your company anything. <span class="soft">Get answers you can check.</span></h1>
+      <p class="lede rise" style="--i:1">HR, timesheets, the CRM and two help desks, cleaned and connected. Each answer comes with its query and the original records behind it.</p>
+      <form id="f" autocomplete="off" class="rise" style="--i:2">
+        <input id="q" aria-label="Question" autofocus>
+        <button class="ask" id="go" type="submit">Ask</button>
+      </form>
+      <div class="again"><a id="back">← Back to suggestions</a></div>
+    </div>
+    <div class="marquees rise" style="--i:3" id="marquees"></div>
+    <div class="wrap">
+      <div class="stats rise" style="--i:4" id="stats"></div>
+      <p class="how rise" style="--i:5">Hover a row to pause it, click a question to ask it, or type your own.</p>
+    </div>
+  </section>
+  <div class="wrap"><div id="out"></div></div>
+</main>
 
 <script>
 const $ = (s, el = document) => el.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const label = c => { const s = c.replaceAll("_", " ").replace(/\bid\b/g, "ID"); return s.charAt(0).toUpperCase() + s.slice(1); };
 const fmt = v => {
-  if (v === null || v === undefined) return "–";
-  if (typeof v === "number") return Number.isInteger(v) ? v.toLocaleString() : v.toLocaleString(undefined, {maximumFractionDigits: 3});
-  if (typeof v === "boolean") return v ? "yes" : "no";
+  if (v === null || v === undefined) return "";
+  if (typeof v === "number") return Number.isInteger(v) ? v.toLocaleString() : v.toLocaleString(undefined, {maximumFractionDigits: 2});
+  if (typeof v === "boolean") return v ? "Yes" : "No";
   const s = String(v);
   return /^\d{4}-\d\d-\d\dT00:00:00$/.test(s) ? s.slice(0, 10) : s.replace("T", " ");
 };
+const asOf = d => { try { return new Date(d + "T12:00:00").toLocaleDateString(undefined, {day: "numeric", month: "short", year: "numeric"}); } catch { return d; } };
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let examples = [];
 
+/* ---------- home ---------- */
 async function info() {
   const r = await fetch("/api/info").then(r => r.json());
-  $("#who").innerHTML = `<b>${esc(r.company)}</b> · data as of ${esc(r.as_of)} · every answer shows its SQL and its sources`;
-  $("#ex").innerHTML = r.examples.map(e => `<button class="chip" type="button">${esc(e)}</button>`).join("");
-  $("#ex").onclick = ev => { if (ev.target.classList.contains("chip")) { $("#q").value = ev.target.textContent; ask(); } };
-  $("#foot").textContent = `Database: ${r.database} · Planner: rule-based${r.llm_available ? " + Claude fallback" : " (Claude fallback off: no API key)"}`;
+  $("#who").textContent = `${r.company} · data as of ${asOf(r.as_of)}`;
+  examples = r.examples;
+  const half = Math.ceil(examples.length / 2);
+  const rows = [examples.slice(0, half), examples.slice(half)];
+  $("#marquees").innerHTML = rows.map((row, i) => {
+    const chips = row.map(e => `<button class="q" type="button" data-q="${esc(e.q)}"><span class="t">${esc(e.topic)}</span>${esc(e.q)}</button>`).join("");
+    return `<div class="marquee ${i ? "rev" : ""}"><div class="track" style="--dur:${i ? 82 : 70}s">${chips}${still ? "" : chips}</div></div>`;
+  }).join("");
+  $("#marquees").onclick = ev => { const b = ev.target.closest(".q"); if (b) { $("#q").value = b.dataset.q; ask(); } };
+  $("#stats").innerHTML = r.stats.map(s => `<div class="stat"><b data-n="${s.value}">${still ? s.value.toLocaleString() : "0"}</b><span>${esc(s.label)}</span></div>`).join("");
+  if (!still) countUp();
+  typePlaceholders();
 }
 
+function countUp() {
+  const els = [...document.querySelectorAll("#stats b")], t0 = performance.now(), dur = 1600;
+  const tick = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    els.forEach(el => el.textContent = Math.round(e * Number(el.dataset.n)).toLocaleString());
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  setTimeout(() => requestAnimationFrame(tick), 350);
+}
+
+function typePlaceholders() {
+  const input = $("#q");
+  if (still || !examples.length) { input.placeholder = "Ask a question about the company data"; return; }
+  let i = 0, j = 0, deleting = false;
+  const step = () => {
+    if (document.activeElement === input && input.value) { setTimeout(step, 600); return; }
+    const text = examples[i % examples.length].q;
+    input.placeholder = text.slice(0, j);
+    if (!deleting && j < text.length) { j++; setTimeout(step, 38); }
+    else if (!deleting) { deleting = true; setTimeout(step, 1700); }
+    else if (j > 0) { j--; setTimeout(step, 14); }
+    else { deleting = false; i++; setTimeout(step, 280); }
+  };
+  step();
+}
+
+function goHome() {
+  document.body.classList.remove("asked");
+  $("#out").innerHTML = "";
+  $("#q").value = "";
+  history.replaceState(null, "", location.pathname);
+  window.scrollTo({top: 0});
+}
+$("#home").onclick = goHome;
+$("#back").onclick = goHome;
+
+/* ---------- asking ---------- */
 async function ask() {
   const q = $("#q").value.trim();
   if (!q) return;
+  document.body.classList.add("asked");
   $("#go").disabled = true;
-  $("#out").innerHTML = `<div class="card"><div class="bd"><span class="spin"></span> Working…</div></div>`;
+  $("#out").innerHTML = `<p class="small">Looking that up…</p>`;
   try {
     const r = await fetch("/api/ask", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({question: q})});
     const a = await r.json();
@@ -141,39 +229,29 @@ async function ask() {
     render(a);
     history.replaceState(null, "", "#" + encodeURIComponent(q));
   } catch (e) {
-    $("#out").innerHTML = `<div class="card"><div class="bd"><span class="badge b-failed">error</span> ${esc(e.message)}</div></div>`;
+    $("#out").innerHTML = `<p class="answer refused">Something went wrong: ${esc(e.message)}</p>`;
   } finally { $("#go").disabled = false; }
 }
 
 function render(a) {
-  const it = a.interpretation || {};
-  const tags = [];
-  if (it.intent && it.intent !== "unknown") tags.push(`<span class="tag"><b>intent</b> ${esc(it.intent)}</span>`);
-  for (const [k, v] of Object.entries(it.filters || {})) tags.push(`<span class="tag"><b>${esc(k)}</b> ${esc(Array.isArray(v) ? v.join(", ") : (typeof v === "object" ? JSON.stringify(v) : v))}</span>`);
-  if (it.time_window) tags.push(`<span class="tag"><b>time</b> ${esc(it.time_window)}</span>`);
-  for (const m of it.matched_terms || []) tags.push(`<span class="tag">${esc(m)}</span>`);
-  const warns = (a.warnings || []).length ? `<div class="warn"><ul>${a.warnings.map(w => `<li>${esc(w)}</li>`).join("")}</ul></div>` : "";
-
+  const answered = a.status === "answered" || a.status === "no_data";
+  const read = (a.read_as || []).length ? `<div class="read">Read as: ${a.read_as.map(esc).join("; ")}</div>` : "";
+  const notes = (a.warnings || []).filter(w => !/^assumption:/.test(w));
   const tabs = [];
-  if (a.rows && a.rows.length) tabs.push(["Result", a.row_count, tableHtml(a)]);
-  if (a.sql) tabs.push(["SQL", null, `<div class="row-head"><span class="meta">Runs unchanged on crux.duckdb and on the answer key</span><button class="ghost" data-copy>Copy</button></div><pre>${esc(a.sql)}</pre>`]);
-  if (a.definitions_used && a.definitions_used.length) tabs.push(["Definitions", a.definitions_used.length,
-    `<dl>${a.definitions_used.map(d => `<dt>${esc(d.term)}</dt><dd>${esc(d.definition)}</dd>`).join("")}</dl>`]);
-  if (a.citations && a.citations.length) tabs.push(["Sources", a.citation_count, citesHtml(a)]);
-  if (a.checks && a.checks.length) tabs.push(["Checks", null, `<div class="checks">${a.checks.map(c =>
-    `<div class="ck ${c.passed ? "p" : "f"}"><span class="s">${c.passed ? "✓" : "✗"}</span><span><b>${esc(c.name)}</b> <span class="meta">${esc(c.detail)}</span></span></div>`).join("")}</div>`]);
+  if (a.rows && a.rows.length) tabs.push(["Table", tableHtml(a)]);
+  if (a.sql) tabs.push(["SQL", `<pre>${esc(a.sql)}</pre><p class="small">This query runs as-is on the cleaned database. <button class="linkish" data-copy>Copy</button></p>`]);
+  if (a.citations && a.citations.length) tabs.push([`Sources (${a.citation_count.toLocaleString()})`, citesHtml(a)]);
+  if (a.definitions_used && a.definitions_used.length) tabs.push(["Definitions",
+    `<dl>${a.definitions_used.map(d => `<dt>${esc(label(d.term))}</dt><dd>${esc(d.definition)}</dd>`).join("")}</dl>`]);
+  if (a.checks && a.checks.length) tabs.push(["Checks", `<ul class="checks small">${a.checks.map(c =>
+    `<li>${c.passed ? "Passed" : "Failed"}: ${esc(label(c.name))}${c.detail ? ` (${esc(c.detail)})` : ""}</li>`).join("")}</ul>`]);
 
   $("#out").innerHTML = `
-  <div class="card">
-    <div class="hd"><span class="badge b-${esc(a.status)}">${esc(a.status.replace("_", " "))}</span>
-      <span class="meta">as of ${esc(a.as_of)} · ${esc(it.planner || "")} planner · ${a.elapsed_ms} ms</span></div>
-    <div class="bd"><div class="answer">${esc(a.answer_text)}</div>
-      ${tags.length ? `<div class="read">${tags.join("")}</div>` : ""}${warns}</div>
-  </div>
-  ${tabs.length ? `<div class="card">
-    <div class="tabs" role="tablist">${tabs.map((t, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-i="${i}">${t[0]}${t[1] != null ? `<span class="n">${Number(t[1]).toLocaleString()}</span>` : ""}</button>`).join("")}</div>
-    ${tabs.map((t, i) => `<div class="pane ${i === 0 ? "on" : ""}" data-p="${i}">${t[2]}</div>`).join("")}
-  </div>` : ""}`;
+    <p class="answer ${answered ? "" : "refused"}">${esc(a.answer_text)}</p>
+    ${read}
+    ${notes.length ? `<ul class="notes">${notes.map(w => `<li>Note: ${esc(w)}</li>`).join("")}</ul>` : ""}
+    ${tabs.length ? `<div class="tabs" role="tablist">${tabs.map((t, i) => `<button class="tab" role="tab" aria-selected="${i === 0}" data-i="${i}">${t[0]}</button>`).join("")}</div>
+    ${tabs.map((t, i) => `<div class="pane ${i === 0 ? "on" : ""}" data-p="${i}">${t[1]}</div>`).join("")}` : ""}`;
 
   $("#out").querySelectorAll(".tab").forEach(b => b.onclick = () => {
     $("#out").querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === b));
@@ -181,35 +259,35 @@ function render(a) {
   });
   const cp = $("[data-copy]", $("#out"));
   if (cp) cp.onclick = () => navigator.clipboard.writeText(a.sql).then(() => { cp.textContent = "Copied"; setTimeout(() => cp.textContent = "Copy", 1200); });
-  $("#out").querySelectorAll(".cite").forEach(b => b.onclick = () => trace(b));
+  $("#out").querySelectorAll("[data-s]").forEach(b => b.onclick = () => trace(b));
 }
 
 function tableHtml(a) {
   const rows = a.rows.slice(0, 200), cols = a.columns;
   const num = cols.map(c => rows.every(r => r[c] === null || typeof r[c] === "number"));
-  return `<div class="tbl"><table><thead><tr>${cols.map(c => `<th>${esc(c.replaceAll("_", " "))}</th>`).join("")}</tr></thead>
+  return `<div class="scroll"><table><thead><tr>${cols.map((c, i) => `<th class="${num[i] ? "num" : ""}">${esc(label(c))}</th>`).join("")}</tr></thead>
     <tbody>${rows.map(r => `<tr>${cols.map((c, i) => `<td class="${num[i] ? "num" : ""}">${esc(fmt(r[c]))}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    ${a.row_count > 200 ? `<p class="meta">Showing 200 of ${a.row_count.toLocaleString()} rows.</p>` : ""}`;
+    ${a.row_count > 200 ? `<p class="small">Showing 200 of ${a.row_count.toLocaleString()} rows.</p>` : ""}`;
 }
 
 function citesHtml(a) {
-  return `<p class="meta" style="margin-top:0">${a.citation_count.toLocaleString()} source rows back this answer${a.citation_count > a.citations.length ? ` (first ${a.citations.length} shown)` : ""}. Click one to see it in the original file, before cleaning.</p>
-  <div class="cites">${a.citations.map(c => `<button class="cite" type="button" data-s="${esc(c.source)}" data-t="${esc(c.source_table)}" data-r="${esc(c.source_row_id)}">
-    <span><b>${esc(c.table)}</b> ${esc(c.key)}${c.supports ? ` <span class="meta">for ${esc(c.supports)}</span>` : ""}</span>
-    <code>${esc(c.source)} / ${esc(c.source_table)} / row ${esc(c.source_row_id)}</code></button>`).join("")}</div>
-  <div id="tr"></div>`;
+  return `<p class="small" style="margin-top:0">The answer is based on ${a.citation_count.toLocaleString()} rows from the original systems${a.citation_count > a.citations.length ? ` (first ${a.citations.length} listed)` : ""}. Open one to see it exactly as it was before cleaning.</p>
+  <div class="scroll"><table><thead><tr><th>Record</th><th>System</th><th>File or table</th><th>Row</th><th></th></tr></thead><tbody>
+  ${a.citations.map(c => `<tr><td>${esc(c.table)} ${esc(c.key)}</td><td>${esc(c.source)}</td><td>${esc(c.source_table)}</td><td>${esc(c.source_row_id)}</td>
+    <td><button class="linkish" data-s="${esc(c.source)}" data-t="${esc(c.source_table)}" data-r="${esc(c.source_row_id)}">Open</button></td></tr>`).join("")}
+  </tbody></table></div><div id="tr"></div>`;
 }
 
 async function trace(b) {
   const box = $("#tr");
-  box.innerHTML = `<div class="trace"><span class="spin"></span> Reading the original file…</div>`;
+  box.innerHTML = `<div class="trace small">Reading the original file…</div>`;
   const q = new URLSearchParams({source: b.dataset.s, table: b.dataset.t, row: b.dataset.r});
   const t = await fetch("/api/trace?" + q).then(r => r.json());
-  if (!t.found) { box.innerHTML = `<div class="trace"><b>Not found</b> in the original files. ${esc(t.error || "")}</div>`; return; }
-  box.innerHTML = `<div class="trace"><h4>✓ Found in ${esc(t.source)} / ${esc(t.file)} / row ${esc(t.source_row_id)}: original record, before cleaning</h4>
-    <div class="kv">${Object.entries(t.raw).map(([k, v]) => `<span>${esc(k)}</span><span>${esc(v)}</span>`).join("")}</div>
-    ${t.changes.length ? `<div class="chg"><b>Cleaning</b>${t.changes.map(c => `<div>${esc(c.raw_column)}: <s>${esc(c.raw_value)}</s> → <i>${esc(c.clean_value)}</i> <span class="meta">(${esc(c.rule)})</span></div>`).join("")}</div>` : ""}
-    ${t.links.length ? `<div class="chg"><b>Matching</b>${t.links.map(l => `<div>${esc(l.field)} “${esc(l.raw_value)}” → <i>${esc(l.canonical_id ?? "unlinked")}</i> <span class="meta">(${esc(l.method)}, confidence ${esc(l.confidence)})</span></div>`).join("")}</div>` : ""}
+  if (!t.found) { box.innerHTML = `<div class="trace">This row was not found in the original files. ${esc(t.error || "")}</div>`; return; }
+  box.innerHTML = `<div class="trace"><h4>${esc(t.file)}, row ${esc(t.source_row_id)}, as it is in the original file</h4>
+    <table>${Object.entries(t.raw).map(([k, v]) => `<tr><td style="width:35%" class="small">${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</table>
+    ${t.changes.length ? `<p style="margin:14px 0 0"><b>Cleaning</b></p><ul>${t.changes.map(c => `<li>${esc(c.raw_column)}: “${esc(c.raw_value)}” became “${esc(c.clean_value)}” <span class="small">(${esc(c.rule.replaceAll("_", " "))})</span></li>`).join("")}</ul>` : ""}
+    ${t.links.length ? `<p style="margin:14px 0 0"><b>Matching</b></p><ul>${t.links.map(l => `<li>${esc(l.field)} “${esc(l.raw_value)}” is ${esc(l.canonical_id ?? "not linked")} <span class="small">(${esc(String(l.method).replaceAll("_", " "))})</span></li>`).join("")}</ul>` : ""}
   </div>`;
 }
 

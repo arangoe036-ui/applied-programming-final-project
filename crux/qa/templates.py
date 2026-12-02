@@ -52,9 +52,9 @@ def evidence(table: str, key: str, frm: str, where: str = "TRUE", supports: str 
 
 # ====================================================================================== parsing
 ENTITY_WORDS = {
-    "tickets": r"tickets?|cases?|support requests?|requests?|incidents?|complaints?|issues?",
+    "tickets": r"tickets?|cases?|support requests?|requests?|incidents?|complaints?|complain(?:s|ing|ed)?|issues?",
     "tasks": r"tasks?|work items?|stories|story|jobs?|deliverables?|to-?dos?|open work|pile of (?:open )?work|workloads?",
-    "employees": r"employees?|people|persons?|person|staff|headcount|engineers?|members?|workers?|hires?|agents?|reps?|individuals?|direct reports?|leavers?",
+    "employees": r"employees?|people|persons?|person|staff|headcount|engineers?|members?|workers?|hires?|agents?|reps?|individuals?|direct reports?|leavers?|turnover|attrition",
     "customers": r"customers?|accounts?|clients?",
     "projects": r"projects?|initiatives?",
     "teams": r"teams?",
@@ -73,6 +73,7 @@ GROUP_WORDS = {
     "task_type": r"task types?|types? of tasks?|kinds? of tasks?", "blocker": r"blockers?|blocker categor(?:y|ies)",
     "title": r"titles?|job titles?|roles?",
     "period": r"(?!x)x",   # before/after the help desk cutover; only set by _group_dim
+    "weekday": r"days? of (?:the )?week|weekdays?|days?",
 }
 MOST = r"most|highest|largest|biggest|greatest|top|busiest|maximum|max|longest|worst|slowest"
 LEAST = r"fewest|least|lowest|smallest|minimum|min|shortest|best|fastest"
@@ -101,7 +102,7 @@ class Parsed:
 
     def top_n(self) -> int | None:
         m = re.search(r"\b(?:top|first|bottom|worst|best|(?<!last )(?<!past ))\s*(\d+|three|five|ten|two|four)\b(?!\s*(?:days?|weeks?|months?|tickets|tasks|hours|%|times))", self.q)
-        m2 = re.search(r"\b(\d+|three|five|ten|two|four)\s+(biggest|largest|most|busiest|heaviest|worst|best|top|highest|lowest|slowest|fastest)\b", self.q)
+        m2 = re.search(r"\b(\d+|three|five|ten|two|four)\s+(biggest|largest|most|worst|best|top|highest|lowest|\w+iest|\w{3,}est)\b", self.q)
         if m2:
             v = m2.group(1)
             return int(v) if v.isdigit() else {"two": 2, "three": 3, "four": 4, "five": 5, "ten": 10}[v]
@@ -118,6 +119,10 @@ def parse(question: str, d: Dictionary) -> Parsed:
 
 
 # ====================================================================================== helpers
+def _group_dim_word(p: Parsed, dim: str) -> bool:
+    return bool(re.search(rf"\b(by|per|each|which|what)\s+(\w+\s+)?({GROUP_WORDS[dim]})\b", p.q))
+
+
 def _team_join(p: Parsed, emp_col: str, alias: str = "e") -> tuple[str, list[str], dict]:
     """JOIN employees + WHERE for team/department/office filters on an employee column."""
     where, filt = [], {}
@@ -183,6 +188,8 @@ def _direction(p: Parsed) -> str | None:
         return "ASC"
     if p.has(rf"\b({MOST})\b|\bthe most\b|\bmore than any\b"):
         return "DESC"
+    if p.has(r"\b(?!(?:interest|request|latest|test|rest|honest|west|best)\b)\w{3,}(?:iest|est)\b"):
+        return "DESC"   # noisiest, busiest, heaviest ... = the most
     return None
 
 
@@ -208,9 +215,16 @@ def not_in_data(p: Parsed) -> Plan | None:
         return None
     if topic == "budget" and word == "spend" and p.has(r"\b(time|hours)\b"):
         return None
-    text = (f"CruX can't answer this: the data has no {topic.replace('_', ' ')} information "
-            f"(the question mentions '{word}'). Available data: employees and teams, projects and tasks, "
-            "weekly timesheet hours, customers, and support tickets.")
+    what = {"revenue": "revenue, payment or cost", "satisfaction": "customer-satisfaction", "personal": "personal",
+            "performance_review": "performance-review", "budget": "budget or spending", "salary": "salary or pay",
+            "facilities": "office or facilities", "communication": "chat or message", "availability": "leave or vacation",
+            "agile_metrics": "sprint or story-point"}.get(topic, topic.replace("_", " "))
+    covers = ("The data covers employees and teams, projects and tasks, weekly timesheet hours, customers and "
+              "support tickets.")
+    if topic in ("opinion", "forecast"):
+        text = f"That asks for {'a recommendation' if topic == 'opinion' else 'a prediction'}, which the data can't give. {covers}"
+    else:
+        text = f"There is no {what} data in these systems, so this can't be answered from the data. {covers}"
     return Plan("not_in_data", "", "none", [], text=text, status="unanswerable", confidence=0.95,
                 filters={"missing": topic}, subject=topic)
 
@@ -568,6 +582,8 @@ def lookup(p: Parsed) -> Plan | None:
 def resolution_time(p: Parsed) -> Plan | None:
     if not (p.d.has_term(p.raw, "resolution_time") or p.has(r"\bhow (long|quickly|fast)\b.*\b(resolv|clos|fix|handl)")
             or p.has(r"\b(slowest|fastest) to (resolve|close)\b")
+            or p.has(r"\btime to (close|resolve|fix|resolution|closure|solve)\b|\b(close|closing|resolution|fix) times?\b")
+            or p.has(r"\b(resolv|clos|fix|solv)\w*\b.*\b(fastest|quickest|slowest|fastest)\b|\b(fastest|quickest|slowest)\b.*\b(resolv|clos|fix|solv)")
             or p.has(r"\b(takes?|took|taking) (the )?(longest|most time|shortest|least time|longer|less time) to (resolve|close|fix|handle)\b")):
         return None
     unit = "days" if p.has(r"\bdays?\b") else "hours"
@@ -583,7 +599,7 @@ def resolution_time(p: Parsed) -> Plan | None:
     if dim:
         sel, grp, j2, key = _dim_select(dim, "tickets", p)
         joins += j2
-        d = _direction(p)
+        d = "ASC" if p.has(r"\b(fastest|quickest|shortest|least time|less time)\b") else _direction(p)
         timed = dim in ("month", "week", "quarter") and not d
         sql = _sql(sel + [f"{val} AS {label}", "count(*) AS resolved_tickets"], "tickets t", joins, where, grp,
                    order="1" if timed else f"{label} {d or 'DESC'}, 1")
@@ -684,6 +700,12 @@ def _ticket_filters(p: Parsed, where: list, joins: list, filt: dict, a: str = "t
         else:
             where.append(f"{a}.status IN ({_in(st)})")
             filt["status"] = st
+    if p.has(r"\b(on|over|during)?\s*(the )?weekends?\b") and not _group_dim_word(p, "weekday"):
+        where.append(f"dayofweek({a}.created_at) IN (0, 6)")
+        filt["created"] = "on a weekend (Sat/Sun)"
+    elif p.has(r"\bon weekdays\b|\bduring the week\b"):
+        where.append(f"dayofweek({a}.created_at) BETWEEN 1 AND 5")
+        filt["created"] = "on a weekday"
     if p.ents("value:segment") or p.ents("value:region"):
         joins.append(f"JOIN customers c ON c.customer_id = {a}.customer_id")
         for kind, col in (("value:segment", "segment"), ("value:region", "region")):
@@ -741,7 +763,7 @@ def _task_filters(p: Parsed, where: list, joins: list, filt: dict, a: str = "k")
         where.append(f"{a}.priority IN ({_in(p.ents('value:priority'))})")
         filt["priority"] = p.ents("value:priority")
     types = [t for t in p.d.labels.get("task_type", {}) if re.search(rf"\b{t}s?\b", p.q)]
-    if types and not (types == ["bug"] and p.ents("category")):
+    if types:
         where.append(f"{a}.task_type IN ({_in(types)})")
         filt["task_type"] = types
     if p.ents("blocker"):
@@ -818,6 +840,13 @@ def _group_dim(p: Parsed, entity: str) -> str | None:
     if p.d.cutover and p.has(r"\b(versus|vs\.?|compared (to|with)|before and after|before vs|against)\b") \
             and p.has(r"\b(cutover|cut-over|switch|switchover|switch-over|old help ?desk|new help ?desk|supporthub|helpdeskly)\b"):
         return "period"
+    if re.search(r"\bmanag(?:es|ing)? the most\b|\bmost (?:direct )?reports\b|\blargest number of reports\b", q) and entity == "employees":
+        return "manager"
+    mc = re.search(r"\b(?:most|least) (?:common|frequent|popular|used|reported|usual)\s+(?:\w+\s+)?(\w+(?:\s\w+)?)\b", q)
+    if mc:
+        for dim, pat in GROUP_WORDS.items():
+            if dim not in ("period", "employee") and re.search(rf"\b({pat})\b", mc.group(1)) and ENTITY_PLURAL.get(dim) != entity:
+                return dim
     m = re.search(r"\b(?:rank|sort|order|compare|list|show)\s+(?:the\s+|our\s+|all\s+)?(\w+(?:\s\w+)?)\s+(?:by|on|according to)\b", q)
     if m:
         for dim, pat in GROUP_WORDS.items():
@@ -912,6 +941,8 @@ def _dim_select(dim: str, entity: str, p: Parsed) -> tuple[list[str], list[str],
             return [f"c.{dim}"], ["1"], [], dim
         if entity == "tickets":
             return [f"cs.{dim}"], ["1"], ["LEFT JOIN customers cs ON cs.customer_id = t.customer_id"], dim
+    if dim == "weekday":
+        return [f"dayname({time_col}) AS weekday"], ["1"], [], "weekday"
     if dim == "month":
         return [f"strftime({time_col}, '%Y-%m') AS month"], ["1"], [], "month"
     if dim == "week":
@@ -938,7 +969,7 @@ def _entity(p: Parsed) -> str | None:
             and not p.has(r"\b(tickets?|tasks?|hours?)\b"):
         return "employees"
     # the thing being counted: after "how many / number of / most / fewest", else the first entity word
-    m = re.search(r"\b(?:how many|number of|count of|count|total|most|fewest|least|more|top \d+|list|show|all)\s+(?:\w+\s+){0,3}?("
+    m = re.search(r"\b(?:how many|number of|count of|count|total|most|fewest|least|more|top \d+|list|show|all|highest|lowest|biggest|largest)\s+(?:\w+\s+){0,3}?("
                   + "|".join(f"(?P<{k}>{v})" for k, v in ENTITY_WORDS.items()) + r")\b", q)
     if m:
         for k in ENTITY_WORDS:
@@ -1045,7 +1076,8 @@ def aggregate(p: Parsed) -> Plan | None:
 
     dim = _group_dim(p, entity)
     # "which customers have the most tickets": the subject is customers but we count tickets
-    if entity == "customers" and (p.has(r"\btickets?\b") or p.ents("component") or p.ents("category")):
+    if entity == "customers" and not p.has(r"\b(never|no tickets|without (any )?tickets|zero tickets|not (yet )?(filed|opened|raised))\b") \
+            and (p.has(r"\btickets?\b|\bcomplain\w*|\bcomplaints?\b") or p.ents("component") or p.ents("category")):
         entity, dim = "tickets", "customer"
         where2, joins2, filt2 = [], [], {}
         _ticket_filters(p, where2, joins2, filt2)
@@ -1264,7 +1296,10 @@ def share(p: Parsed) -> Plan | None:
         return None
     kinds = ("value:channel", "value:priority", "category", "component", "value:segment", "value:region", "customer",
              "value:ticket_status", "value:task_status", "blocker", "employee", "team", "project", "value:office")
-    cands = [m for m in p.mentions if m.kind in kinds and m.text.lower() != "open"]
+    applies = {"tickets": {"value:channel", "value:priority", "category", "component", "value:segment", "value:region",
+                           "customer", "value:ticket_status", "employee", "team", "value:office"},
+               "tasks": {"value:priority", "value:task_status", "blocker", "employee", "team", "project", "value:office"}}[entity]
+    cands = [m for m in p.mentions if m.kind in kinds and m.kind in applies and m.text.lower() != "open"]
     within = re.search(r"\b(?:within|in under|in less than|under)\s+(\d+|a|one|two|three)\s+(hours?|days?|business days?)\b", p.q)
     if within and entity == "tickets" and p.has(r"\b(resolv|clos|solv|fix)"):
         n = {"a": 1, "one": 1, "two": 2, "three": 3}.get(within.group(1), None) or int(within.group(1))
@@ -1281,6 +1316,20 @@ def share(p: Parsed) -> Plan | None:
                     p.window, ["share of all matching tickets, including ones not resolved yet"], 0.8,
                     subject="share of tickets", value_label="share")
     late = p.d.has_term(p.raw, "late_completion") or p.d.has_term(p.raw, "overdue_task") or p.d.has_term(p.raw, "delayed_task")
+    types = [t for t in p.d.labels.get("task_type", {}) if re.search(rf"\b{t}s?\b", p.q)] if entity == "tasks" else []
+    if types and not cands and not late:
+        wf, jf, ff = [], [], {}
+        _task_filters(p, wf, jf, ff)
+        base_q = re.sub(r"\b(" + "|".join(types) + r")s?\b", " ", p.q)
+        wb, jb, fb = [], [], {}
+        _task_filters(Parsed(base_q, base_q, p.mentions, p.window, p.d), wb, jb, fb)
+        cond = " AND ".join(c for c in wf if c not in wb) or "TRUE"
+        sql = _sql([f"count(*) FILTER (WHERE {cond}) AS matching", "count(*) AS total",
+                    f"round(count(*) FILTER (WHERE {cond}) / nullif(count(*), 0), 4) AS share",
+                    f"round(100.0 * count(*) FILTER (WHERE {cond}) / nullif(count(*), 0), 1) AS pct"], "tasks k", jb, wb)
+        ev = evidence("tasks", "k.task_id", "tasks k " + " ".join(jb), " AND ".join(wb + [cond]) or "TRUE", "NULL", "k")
+        return Plan("share", sql, "scalar", ["share"], ev, [], {"part": {"task_type": types}, "of": fb}, p.window, [], 0.8,
+                    subject="share of tasks", value_label="share")
     if not cands and not late:
         return None
     builder = _ticket_filters if entity == "tickets" else _task_filters
@@ -1332,8 +1381,104 @@ def unknown_subject(p: Parsed) -> str | None:
     return phrase or None
 
 
+def extreme_record(p: Parsed) -> Plan | None:
+    """newest / oldest / most recent single records: the newest hire, the oldest open ticket ..."""
+    m = re.search(r"\b(newest|most recent(?:ly)?|latest|last|oldest|earliest|longest[- ]serving|longest[- ]open|"
+                  r"longest[- ]running|first)\b", p.q)
+    if not m or p.top_n() and not p.has(r"\b(newest|oldest|latest|earliest)\b"):
+        return None
+    if p.window and m.group(1) in ("last", "first"):
+        return None
+    word = m.group(1)
+    newest = word.startswith(("newest", "most recent", "latest", "last"))
+    q = p.q
+    if p.has(r"\b(employees?|hires?|people|person|staff|joined|hired|someone|engineers?|who)\b") and \
+            not p.has(r"\b(tickets?|tasks?|customers?|projects?)\b"):
+        active = "" if p.has(r"\b(left|former|ever)\b") else "WHERE e.is_active"
+        if p.has(r"\b(left|quit|departed|terminated)\b"):
+            col, active, what = "e.termination_date", "WHERE e.termination_date IS NOT NULL", "left"
+        else:
+            col, what = "e.hire_date", "hired"
+        sql = (f"SELECT e.employee_id, e.full_name, e.title, e.team_id, {col} AS {what}_on\nFROM employees e\n{active}\n"
+               f"ORDER BY {col} {'DESC' if newest else 'ASC'} NULLS LAST, e.employee_id\nLIMIT 5")
+        ev = evidence("employees", "e.employee_id", "employees e", active.replace("WHERE ", "") or "TRUE", "e.employee_id", "e")
+        return Plan("extreme_employee", sql, "top1", ["employee_id"], ev, ["active_employee"] if "is_active" in active else [],
+                    {"order": f"{what} date, {'newest' if newest else 'oldest'} first"}, None, [], 0.85,
+                    subject="employees", value_label=f"{what}_on")
+    if p.has(r"\btickets?\b"):
+        where = [f"t.status IN {OPEN_TICKET}"] if p.has(OPEN_ADJ) or word.startswith("longest") else []
+        sql = (f"SELECT t.ticket_id, t.customer_id, c.name AS customer_name, t.created_at, t.status, t.subject\n"
+               f"FROM tickets t LEFT JOIN customers c USING (customer_id)\n" + (f"WHERE {where[0]}\n" if where else "") +
+               f"ORDER BY t.created_at {'DESC' if newest else 'ASC'}, t.ticket_id\nLIMIT 5")
+        ev = evidence("tickets", "t.ticket_id", "tickets t", where[0] if where else "TRUE", "t.ticket_id", "t")
+        return Plan("extreme_ticket", sql, "top1", ["ticket_id"], ev, ["open_ticket"] if where else [],
+                    {"order": f"created, {'newest' if newest else 'oldest'} first", **({"status": "open"} if where else {})},
+                    None, [], 0.85, subject="tickets", value_label="created_at")
+    if p.has(r"\b(customers?|accounts?|clients?)\b"):
+        sql = (f"SELECT customer_id, name, segment, region, created_date\nFROM customers\n"
+               f"ORDER BY created_date {'DESC' if newest else 'ASC'} NULLS LAST, customer_id\nLIMIT 5")
+        return Plan("extreme_customer", sql, "top1", ["customer_id"], evidence("customers", "customer_id", "customers"),
+                    [], {"order": f"account created, {'newest' if newest else 'oldest'} first"}, None, [], 0.85,
+                    subject="customers", value_label="created_date")
+    return None
+
+
+def summary(p: Parsed) -> Plan | None:
+    """'Tell me about Riverbed', 'How is Falcon doing?', 'Overview of Acme' -> a short profile."""
+    if not p.has(r"\b(tell me about|overview|summary|summari[sz]e|profile|how (is|are) .+ doing|what does .+ (work on|do)|"
+                 r"status of|update on|what'?s going on with|report on)\b"):
+        return None
+    dl = _delayed(p.d, "k")
+    if p.ents("team") and len(p.ents("team")) == 1:
+        t = p.ents("team")[0]
+        sql = f"""SELECT tm.team_id, tm.name AS team_name, m.full_name AS manager,
+       (SELECT count(*) FROM employees e WHERE e.team_id = tm.team_id AND e.is_active) AS active_people,
+       (SELECT count(*) FROM tasks k JOIN employees e ON e.employee_id = k.assignee_id
+         WHERE e.team_id = tm.team_id AND k.status IN {OPEN_TASK}) AS open_tasks,
+       (SELECT round(avg(CASE WHEN {dl} THEN 1 ELSE 0 END), 3) FROM tasks k JOIN employees e ON e.employee_id = k.assignee_id
+         WHERE e.team_id = tm.team_id AND k.due_date IS NOT NULL AND k.status <> 'cancelled') AS delay_rate,
+       (SELECT k.blocker_category FROM tasks k JOIN employees e ON e.employee_id = k.assignee_id
+         WHERE e.team_id = tm.team_id AND k.blocker_category IS NOT NULL
+         GROUP BY 1 ORDER BY count(*) DESC, 1 LIMIT 1) AS top_blocker,
+       (SELECT string_agg(project_id, ', ' ORDER BY n DESC) FROM (SELECT k.project_id, count(*) AS n FROM tasks k
+         JOIN employees e ON e.employee_id = k.assignee_id WHERE e.team_id = tm.team_id GROUP BY 1)) AS projects
+FROM teams tm LEFT JOIN employees m ON m.employee_id = tm.manager_id
+WHERE tm.team_id = '{t}'"""
+        ev = evidence("employees", "e.employee_id", "employees e", f"e.team_id = '{t}' AND e.is_active", "e.team_id", "e")
+        return Plan("team_summary", sql, "table", ["team_id"], ev, ["open_task", "delay_rate", "delayed_task"],
+                    {"team": [t]}, None, [], 0.85, subject="team profile")
+    if p.ents("project") and len(p.ents("project")) == 1:
+        pid = p.ents("project")[0]
+        sql = f"""SELECT pr.project_id, pr.codename, pr.name, pr.status, pr.target_end_date, o.full_name AS owner,
+       count(k.task_id) AS tasks,
+       count(k.task_id) FILTER (WHERE k.status IN {OPEN_TASK}) AS open_tasks,
+       count(k.task_id) FILTER (WHERE k.status = 'done') AS done_tasks,
+       round(avg(CASE WHEN {dl} THEN 1 ELSE 0 END) FILTER (WHERE k.due_date IS NOT NULL AND k.status <> 'cancelled'), 3) AS delay_rate,
+       (pr.status <> 'completed' AND pr.target_end_date < DATE '{p.d.as_of}') AS past_target
+FROM projects pr LEFT JOIN employees o ON o.employee_id = pr.owner_id LEFT JOIN tasks k ON k.project_id = pr.project_id
+WHERE pr.project_id = '{pid}'
+GROUP BY ALL"""
+        ev = evidence("tasks", "k.task_id", "tasks k", f"k.project_id = '{pid}'", "k.project_id", "k")
+        return Plan("project_summary", sql, "table", ["project_id"], ev, ["open_task", "delay_rate", "delayed_task"],
+                    {"project": [pid]}, None, [], 0.85, subject="project profile")
+    if p.ents("customer") and len(p.ents("customer")) == 1:
+        c = p.ents("customer")[0]
+        sql = f"""SELECT cu.customer_id, cu.name, cu.segment, cu.region, am.full_name AS account_manager,
+       count(t.ticket_id) AS tickets,
+       count(t.ticket_id) FILTER (WHERE t.status IN {OPEN_TICKET}) AS open_tickets,
+       mode(t.category) AS most_common_category
+FROM customers cu LEFT JOIN employees am ON am.employee_id = cu.account_manager_id
+LEFT JOIN tickets t ON t.customer_id = cu.customer_id
+WHERE cu.customer_id = '{c}'
+GROUP BY ALL"""
+        ev = evidence("tickets", "t.ticket_id", "tickets t", f"t.customer_id = '{c}'", "t.customer_id", "t")
+        return Plan("customer_summary", sql, "table", ["customer_id"], ev, ["open_ticket"], {"customer": [c]}, None, [],
+                    0.85, subject="customer profile")
+    return None
+
+
 INTENTS = [not_in_data, overloaded, recurring, ticket_spike, understaffed, delay_causes, project_delay, team_delay,
-           lookup, estimate_vs_actual, period_compare, resolution_time, hours, share, aggregate]
+           summary, lookup, extreme_record, estimate_vs_actual, period_compare, resolution_time, hours, share, aggregate]
 
 
 def plan(question: str, d: Dictionary) -> Plan | None:
@@ -1345,5 +1490,45 @@ def plan(question: str, d: Dictionary) -> Plan | None:
                 pl.warnings.append(f"the time phrase '{p.window.text}' was not applied to this kind of question")
             pl.filters = {k: v for k, v in pl.filters.items()}
             pl.mentions = p.mentions  # type: ignore[attr-defined]
-            return pl
+            return _guard(pl, p)
     return None
+
+
+GENERIC = ("aggregate_", "list_teams", "count_teams", "departments", "share", "hours", "resolution_time",
+           "period_compare", "count_customers_with_tickets", "employee_info")
+MEASURE_WORDS = [r"hours?", r"time", r"resol\w*", r"clos\w*", r"complet\w*", r"finish\w*", r"done", r"logg\w*", r"spent",
+                 r"late", r"delay\w*", r"overdue", r"open\w*", r"active", r"new", r"creat\w*", r"assign\w*", r"unassigned",
+                 r"estimat\w*", r"effort", r"weeks?", r"months?", r"quarters?", r"years?", r"days?", r"weekends?",
+                 r"weekdays?", r"hir\w*", r"joined", r"left", r"lost", r"leav\w*", r"turnover", r"in", r"currently",
+                 r"recent\w*", r"pending", r"blocked", r"names?", r"called", r"titles?", r"roles?", r"bugs?", r"common",
+                 r"frequent", r"popular", r"filers?", r"raisers?", r"requesters?", r"customers?", r"tickets?", r"split",
+                 r"based", r"located", r"belong\w*", r"report\w*", r"manag\w*", r"lead\w*", r"owns?", r"owner",
+                 r"run\w*", r"own", r"currently", r"still", r"total", r"average", r"per", r"each", r"week", r"breakdown",
+                 r"volume", r"load", r"workload", r"backlog", r"status", r"statuses", r"channels?", r"came", r"come"]
+
+
+def _guard(pl: Plan, p: Parsed) -> Plan:
+    """Refuse a general plan that ignored part of the question (see crux/qa/coverage.py)."""
+    if not pl.intent.startswith(GENERIC) or pl.status != "answered":
+        return pl
+    from .coverage import leftover_words, superlatives
+    pats = list(ENTITY_WORDS.values()) + [v for v in GROUP_WORDS.values() if "(?!x)" not in v] + MEASURE_WORDS
+    left = leftover_words(p.raw, p.d, p.mentions, p.window, pats)
+    sup = superlatives(p.raw)
+    ranked = pl.answer_type in ("top1", "ranked") or "having" in pl.filters
+    # a plan that used nothing from the question beyond the table it counts: "count / list every X"
+    trivial = (pl.answer_type in ("scalar", "set") and pl.window is None
+               and not [k for k in pl.filters if k not in ("active",)])
+    if left and trivial:
+        words = ", ".join(f"'{w}'" for w in dict.fromkeys(left))
+        return Plan(pl.intent, "", "none", [], text=(
+            f"I'm not sure what {words} means here, so I didn't guess. I can count, list, rank and compare employees, "
+            "teams, projects, tasks, timesheet hours, customers and support tickets, by team, project, customer, "
+            "category, component, priority, status or time period."), status="failed", confidence=0.0,
+            filters={"not_understood": list(dict.fromkeys(left))})
+    if sup and not ranked:
+        return Plan(pl.intent, "", "none", [], text=(
+            f"'{sup[0]}' needs something to rank by, and the question doesn't say what. Try e.g. "
+            "'which customer has the most tickets' or 'which team has the most open tasks'."), status="failed",
+            confidence=0.0, filters={"not_understood": [sup[0]]})
+    return pl
