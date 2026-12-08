@@ -17,11 +17,11 @@ import pandas as pd
 from crux import schema
 
 from . import readers
-from .clean import ISSUE_COLS, Cleaner, value_map
+from .ablate import classes
+from .clean import ISSUE_COLS, value_map
 from .config import Vocabulary, load_config
-from .match import Matcher
 from .report import write_report
-from .unify import Unifier, write_duckdb
+from .unify import write_duckdb
 
 MARKER = ".crux_pipeline"
 REPO = Path(__file__).resolve().parents[2]
@@ -59,7 +59,10 @@ def _prepare(out: Path) -> None:
     (out / MARKER).write_text("made by crux.pipeline; safe to delete and rebuild\n", encoding="utf-8")
 
 
-def ingest(sources: Path, out: Path | None = None, config: Path | None = None) -> dict:
+def ingest(sources: Path, out: Path | None = None, config: Path | None = None, ablate: str | None = None) -> dict:
+    """ablate: None (full pipeline) or "cleaning" / "matching" / "both" to swap in the naive
+    stand-ins from crux/pipeline/ablate.py (Week-7 ablation study)."""
+    Cleaner, Matcher, Unifier = classes(ablate)
     sources = Path(sources).resolve()
     if sources.name == "ground_truth" or not (sources / "README.md").exists():
         raise SystemExit(f"{sources} does not look like a sources/ folder")
@@ -153,6 +156,8 @@ def ingest(sources: Path, out: Path | None = None, config: Path | None = None) -
         "unified_rows": {k: len(v) for k, v in tables.items()},
         "rows_not_loaded": len(dropped),
     }
+    if ablate:
+        summary["ablate"] = ablate
     (out / "run.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     write_report(out, summary, raw=raw, changes=changes, decisions=decisions, links=links, merges=merges,
                  review=review, issues=issues, tables=tables, dropped=dropped)

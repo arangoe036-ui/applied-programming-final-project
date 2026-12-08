@@ -18,5 +18,8 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -e ".[dev]"
-      - run: pytest -q
+      - run: pip install -e ".[dev,llm]"
+      # Build the seed-7 data the question tests read (data/ is git-ignored, so CI makes its own copy)
+      - run: crux generate --seed 7
+      - run: crux ingest data/bramblecote/seed7
+      - run: pytest -q -rs
