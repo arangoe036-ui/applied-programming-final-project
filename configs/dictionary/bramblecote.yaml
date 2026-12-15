@@ -1,0 +1,162 @@
+# Company dictionary for CruX question answering (Person B).
+#
+# What the business words in a question mean, written once, used by every planner.
+# - Names, nicknames and codenames are NOT listed here: they are read at run time from the
+#   database (teams, projects, customers, employees) and from sources/docs/org_handbook.yaml.
+# - `sql` snippets are DuckDB SQL over the 8 contract tables (crux/schema.py). `{as_of}` is
+#   replaced with the snapshot date. Snippets are copied from crux/generator/verify.py so the
+#   gold answers and CruX use the same definitions.
+
+company: bramblecote
+as_of: '2025-12-31'          # every question is answered as of this date (never CURRENT_DATE)
+help_desk_cutover: '2025-07-01'
+handbook: docs/org_handbook.yaml   # relative to the sources/ folder next to the database
+
+terms:
+  open_task:
+    definition: "A task whose status is todo, in_progress, in_review or blocked."
+    synonyms: [open task, open tasks, unfinished task, active task, outstanding task, wip]
+    sql: "status IN ('todo', 'in_progress', 'in_review', 'blocked')"
+
+  open_ticket:
+    definition: "A ticket whose status is new, open, pending_customer or pending_vendor."
+    synonyms: [open ticket, open tickets, unresolved ticket, backlog]
+    sql: "status IN ('new', 'open', 'pending_customer', 'pending_vendor')"
+
+  overloaded:
+    definition: >-
+      An active employee whose open tasks at the as-of date are more than 1.25 times the median
+      open tasks of the active members of the same team.
+    synonyms: [overloaded, overworked, too much work, burning out, burned out, burnt out, stretched,
+               swamped, at capacity, fair share, more than their share, carrying too much, over capacity, heaviest workload, most work]
+    ratio: 1.25
+
+  delayed_task:
+    definition: >-
+      A task that was done after its due date, or is still open and its due date is before the
+      as-of date. Tasks without a due date are never delayed.
+    synonyms: [delayed, delay, delays, late, behind schedule, slipped, missed deadline, missed its due date]
+    sql: "((status = 'done' AND CAST(completed_at AS DATE) > due_date) OR (status IN ('todo', 'in_progress', 'in_review', 'blocked') AND due_date < DATE '{as_of}'))"
+
+  late_completion:
+    definition: "A done task that was completed after its due date."
+    synonyms: [finished after, completed after, done after, closed after, delivered after, finished late, completed late,
+               delivered late, shipped late, closed late, done late, finished past, completed past]
+    sql: "(status = 'done' AND CAST(completed_at AS DATE) > due_date)"
+
+  overdue_task:
+    definition: "An open task whose due date is before the as-of date (still not done, already late)."
+    synonyms: [overdue, past due, past its due date, past their due date]
+    sql: "(status IN ('todo', 'in_progress', 'in_review', 'blocked') AND due_date < DATE '{as_of}')"
+
+  delay_rate:
+    definition: >-
+      Share of delayed tasks among tasks that have a due date and were not cancelled.
+      Teams are compared only when they have at least 30 such tasks.
+    synonyms: [delay rate, on-time rate, late rate, share of late tasks]
+    min_team_tasks: 30
+
+  delay_cause:
+    definition: >-
+      The blocker category recorded on a delayed task (tasks.blocker_category, normalized from
+      the free-text blocker note). Delayed tasks with no note are not counted.
+    synonyms: [cause, causes, reason, reasons, why, blocker, blockers, bottleneck, holding up, holding back, slowing down, root cause]
+
+  understaffed_team:
+    definition: >-
+      The team (with at least 30 dated tasks) whose tasks are delayed most often, reported with its
+      most common recorded blocker. A delay rate driven by `resourcing` blockers points to too few people.
+    synonyms: [understaffed, under-staffed, short-staffed, short staffed, not enough people,
+               needs more people, struggling team, needs headcount, under resourced, under-resourced]
+
+  late_project:
+    definition: >-
+      The project with the highest delay rate. Reported with its target end date and status, so an
+      active project past its target is visible.
+    synonyms: [late project, behind schedule, most delayed project, slipping project, at risk]
+
+  recurring_issue:
+    definition: >-
+      The same customer reporting the same category of problem on the same component at least 5 times
+      in a row, each ticket within 21 days of the previous one.
+    synonyms: [recurring, over and over, again and again, keeps coming back, keep coming back, recurring issue, recurring issues, recurring problem, repeat, repeated, repeating, repeat issue, repeated issue,
+               keeps reporting, keeps happening, same problem, again and again, chronic, repeat offender]
+    min_streak: 5
+    max_gap_days: 21
+
+  ticket_spike:
+    definition: >-
+      A week whose ticket count is far above the typical (median) week. Reported as weekly counts,
+      with the peak week and its ratio to the median week.
+    synonyms: [spike, surge, incident, flood of tickets, jump in tickets, peak, outage]
+
+  resolution_time:
+    definition: "Time from a ticket's creation to its resolution (resolved_at - created_at), for tickets that have a resolved time."
+    synonyms: [resolution time, time to resolve, time to resolution, how long to resolve, turnaround, ttr]
+
+  active_employee:
+    definition: "An employee with is_active = true at the as-of date (not terminated)."
+    synonyms: [active, current, currently employed, still here, headcount]
+
+# Words that look like questions about data CruX does not have. If a question needs one of these,
+# CruX says so instead of guessing.
+not_in_data:
+  salary: [salary, salaries, pay, compensation, wage, wages, bonus, payroll, earn, earns, paid]
+  revenue: [revenue, sales figures, arr, mrr, profit, deal size, contract value, invoice amount, price, pricing, churn rate,
+            paying, pays, pay us, paid us, valuable, lifetime value, ltv, worth, expensive, cost, costs, spends, earns us, income, sales]
+  satisfaction: [satisfaction, csat, nps, happy, sentiment, rating, ratings, review score, feedback score]
+  personal: [age, gender, birthday, date of birth, home address, phone number, ethnicity, marital]
+  performance_review: [performance review, performance rating, promotion, promoted, pip, best performing, top performer,
+                       performing, productive, productivity, most efficient, efficiency, skill, skills, talented]
+  budget: [budget, spend, spending, cost of the project, money]
+  agile_metrics: [story points, story point, sprint, sprints, velocity, burndown, epics]
+  facilities: [rent, lease, parking, office space, desks, square feet, utilities]
+  communication: [slack, messages, message, emails sent, zoom, teams messages]
+  availability: [vacation, vacations, pto, holiday, holidays, sick leave, out of office, ooo, annual leave]
+  opinion: [should we, should i, recommend, recommendation, advice, advise, opinion, worth hiring, hire next, who to fire, fire]
+  forecast: [forecast, predict, prediction, next year, will happen, in 2026]
+
+# How common words map to table values. Keys are canonical values.
+values:
+  task_status:
+    todo: [to do, todo, not started, backlog]
+    in_progress: [in progress, in-progress, wip, being worked on]
+    in_review: [in review, under review, code review]
+    blocked: [blocked, stuck]
+    done: [done, completed, complete, finished, closed]
+    cancelled: [cancelled, canceled, won't do, wont do, dropped]
+  ticket_status:
+    new: [new]
+    open: [in progress, being worked on]
+    pending_customer: [pending customer, waiting on customer, waiting for customer]
+    pending_vendor: [pending vendor, waiting on third party, waiting on vendor, pending third party]
+    resolved: [resolved, solved]
+    closed: [closed]
+  priority:
+    critical: [critical, p1, urgent, sev1, highest priority]
+    high: [high priority, high-priority, p2]
+    medium: [medium priority, medium-priority, normal priority, p3]
+    low: [low priority, low-priority, p4]
+  channel:
+    email: [email, e-mail, emailed]
+    web: [web, web form, portal]
+    phone: [phone, call, calls, called]
+    chat: [chat, live chat]
+  segment:
+    smb: [smb, small business, small businesses, small customers]
+    mid_market: [mid-market, mid market, midmarket]
+    enterprise: [enterprise, large customers]
+  region:
+    NA: [north america, na, us, usa, americas]
+    EMEA: [emea, europe]
+    APAC: [apac, asia, asia pacific]
+    LATAM: [latam, latin america, south america]
+  office: {Boston: [boston], London: [london]}
+  activity:
+    meetings: [meetings, meeting]
+    admin: [admin, administration]
+    bau: [bau, business as usual]
+    support_queue: [support queue]
+    customer_calls: [customer calls]
+    training: [training]
+    task: [task work, project work]

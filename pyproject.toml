@@ -23,6 +23,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+llm = ["anthropic>=1.0"]
 
 [project.scripts]
 crux = "crux.cli:main"
@@ -32,6 +33,7 @@ include = ["crux*"]
 
 [tool.setuptools.package-data]
 "crux.pipeline" = ["resources/*.csv"]
+"crux.qa" = ["static/*.html"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

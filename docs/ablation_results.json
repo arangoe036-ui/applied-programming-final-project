@@ -1,0 +1,580 @@
+{
+  "seeds": {
+    "seed7": {
+      "full": {
+        "pipeline_dir": "data/bramblecote/seed7/pipeline",
+        "ablate": null,
+        "entity_f1": 0.9999,
+        "entity_precision": 1.0,
+        "entity_recall": 0.9999,
+        "entity_wrong": 3,
+        "entity_unlinked": 4,
+        "entity_mentions": 96558,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 6,
+          "customer": 14
+        },
+        "cells_equal": 1.0,
+        "planted_checks_passed": "35/35",
+        "answers_identical": "4/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 48537,
+          "duplicate_keys": 0
+        },
+        "tasks_rows": 2000,
+        "tickets_rows": 10000,
+        "qa_v1": {
+          "correct": 85,
+          "total": 85,
+          "accuracy": 1.0,
+          "wrong_because_of_pipeline_data": 0,
+          "by_difficulty": {
+            "easy": "26/26",
+            "hard": "20/20",
+            "medium": "39/39"
+          }
+        }
+      },
+      "no_cleaning": {
+        "pipeline_dir": "data/bramblecote/seed7/pipeline_ablate_cleaning",
+        "ablate": "cleaning",
+        "entity_f1": 0.9885,
+        "entity_precision": 0.9975,
+        "entity_recall": 0.9796,
+        "entity_wrong": 235,
+        "entity_unlinked": 1737,
+        "entity_mentions": 96558,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 0.7857
+          }
+        ],
+        "merges_logged": {
+          "employee": 6,
+          "customer": 11
+        },
+        "cells_equal": 0.7583,
+        "planted_checks_passed": "27/35",
+        "answers_identical": "0/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 33421,
+          "duplicate_keys": 0
+        },
+        "tasks_rows": 1787,
+        "tickets_rows": 10019,
+        "qa_v1": {
+          "correct": 45,
+          "total": 85,
+          "accuracy": 0.5294,
+          "wrong_because_of_pipeline_data": 40,
+          "by_difficulty": {
+            "easy": "19/26",
+            "hard": "6/20",
+            "medium": "20/39"
+          }
+        }
+      },
+      "no_matching": {
+        "pipeline_dir": "data/bramblecote/seed7/pipeline_ablate_matching",
+        "ablate": "matching",
+        "entity_f1": 0.9058,
+        "entity_precision": 0.997,
+        "entity_recall": 0.8299,
+        "entity_wrong": 239,
+        "entity_unlinked": 16187,
+        "entity_mentions": 96558,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 0.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 0.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 0,
+          "customer": 0
+        },
+        "cells_equal": 0.9906,
+        "planted_checks_passed": "35/35",
+        "answers_identical": "3/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 39018,
+          "duplicate_keys": 3431
+        },
+        "tasks_rows": 2000,
+        "tickets_rows": 10066,
+        "qa_v1": {
+          "correct": 67,
+          "total": 85,
+          "accuracy": 0.7882,
+          "wrong_because_of_pipeline_data": 18,
+          "by_difficulty": {
+            "easy": "21/26",
+            "hard": "14/20",
+            "medium": "32/39"
+          }
+        }
+      },
+      "neither": {
+        "pipeline_dir": "data/bramblecote/seed7/pipeline_ablate_both",
+        "ablate": "both",
+        "entity_f1": 0.8918,
+        "entity_precision": 0.9971,
+        "entity_recall": 0.8065,
+        "entity_wrong": 223,
+        "entity_unlinked": 18457,
+        "entity_mentions": 96558,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 0.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 0.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 0,
+          "customer": 0
+        },
+        "cells_equal": 0.7342,
+        "planted_checks_passed": "27/35",
+        "answers_identical": "0/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 23847,
+          "duplicate_keys": 1097
+        },
+        "tasks_rows": 1787,
+        "tickets_rows": 10066,
+        "qa_v1": {
+          "correct": 39,
+          "total": 85,
+          "accuracy": 0.4588,
+          "wrong_because_of_pipeline_data": 46,
+          "by_difficulty": {
+            "easy": "17/26",
+            "hard": "6/20",
+            "medium": "16/39"
+          }
+        }
+      }
+    },
+    "seed7_noise0": {
+      "full": {
+        "pipeline_dir": "data/bramblecote/seed7_noise0/pipeline",
+        "ablate": null,
+        "entity_f1": 1.0,
+        "entity_precision": 1.0,
+        "entity_recall": 1.0,
+        "entity_wrong": 0,
+        "entity_unlinked": 3,
+        "entity_mentions": 95603,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 0,
+          "customer": 0
+        },
+        "cells_equal": 1.0,
+        "planted_checks_passed": "35/35",
+        "answers_identical": "5/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 48539,
+          "duplicate_keys": 0
+        },
+        "tasks_rows": 2000,
+        "tickets_rows": 10000,
+        "qa_v1": {
+          "correct": 85,
+          "total": 85,
+          "accuracy": 1.0,
+          "wrong_because_of_pipeline_data": 0,
+          "by_difficulty": {
+            "easy": "26/26",
+            "hard": "20/20",
+            "medium": "39/39"
+          }
+        }
+      },
+      "no_cleaning": {
+        "pipeline_dir": "data/bramblecote/seed7_noise0/pipeline_ablate_cleaning",
+        "ablate": "cleaning",
+        "entity_f1": 0.9987,
+        "entity_precision": 0.9987,
+        "entity_recall": 0.9987,
+        "entity_wrong": 121,
+        "entity_unlinked": 3,
+        "entity_mentions": 95603,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 0,
+          "customer": 0
+        },
+        "cells_equal": 0.768,
+        "planted_checks_passed": "28/35",
+        "answers_identical": "0/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 36778,
+          "duplicate_keys": 0
+        },
+        "tasks_rows": 2000,
+        "tickets_rows": 10000,
+        "qa_v1": {
+          "correct": 50,
+          "total": 85,
+          "accuracy": 0.5882,
+          "wrong_because_of_pipeline_data": 35,
+          "by_difficulty": {
+            "easy": "21/26",
+            "hard": "6/20",
+            "medium": "23/39"
+          }
+        }
+      },
+      "no_matching": {
+        "pipeline_dir": "data/bramblecote/seed7_noise0/pipeline_ablate_matching",
+        "ablate": "matching",
+        "entity_f1": 0.9875,
+        "entity_precision": 0.9993,
+        "entity_recall": 0.9759,
+        "entity_wrong": 66,
+        "entity_unlinked": 2234,
+        "entity_mentions": 95603,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 0,
+          "customer": 0
+        },
+        "cells_equal": 0.9935,
+        "planted_checks_passed": "35/35",
+        "answers_identical": "4/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 52205,
+          "duplicate_keys": 4725
+        },
+        "tasks_rows": 2000,
+        "tickets_rows": 10066,
+        "qa_v1": {
+          "correct": 81,
+          "total": 85,
+          "accuracy": 0.9529,
+          "wrong_because_of_pipeline_data": 4,
+          "by_difficulty": {
+            "easy": "24/26",
+            "hard": "20/20",
+            "medium": "37/39"
+          }
+        }
+      },
+      "neither": {
+        "pipeline_dir": "data/bramblecote/seed7_noise0/pipeline_ablate_both",
+        "ablate": "both",
+        "entity_f1": 0.9875,
+        "entity_precision": 0.9993,
+        "entity_recall": 0.9759,
+        "entity_wrong": 66,
+        "entity_unlinked": 2234,
+        "entity_mentions": 95603,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 0,
+          "customer": 0
+        },
+        "cells_equal": 0.7614,
+        "planted_checks_passed": "28/35",
+        "answers_identical": "0/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 37973,
+          "duplicate_keys": 1944
+        },
+        "tasks_rows": 2000,
+        "tickets_rows": 10066,
+        "qa_v1": {
+          "correct": 49,
+          "total": 85,
+          "accuracy": 0.5765,
+          "wrong_because_of_pipeline_data": 36,
+          "by_difficulty": {
+            "easy": "21/26",
+            "hard": "6/20",
+            "medium": "22/39"
+          }
+        }
+      }
+    },
+    "seed7_noise2": {
+      "full": {
+        "pipeline_dir": "data/bramblecote/seed7_noise2/pipeline",
+        "ablate": null,
+        "entity_f1": 0.9997,
+        "entity_precision": 0.9998,
+        "entity_recall": 0.9997,
+        "entity_wrong": 19,
+        "entity_unlinked": 12,
+        "entity_mentions": 97562,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 12,
+          "customer": 27
+        },
+        "cells_equal": 0.9999,
+        "planted_checks_passed": "35/35",
+        "answers_identical": "4/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 48530,
+          "duplicate_keys": 0
+        },
+        "tasks_rows": 2000,
+        "tickets_rows": 10000,
+        "qa_v1": {
+          "correct": 85,
+          "total": 85,
+          "accuracy": 1.0,
+          "wrong_because_of_pipeline_data": 0,
+          "by_difficulty": {
+            "easy": "26/26",
+            "hard": "20/20",
+            "medium": "39/39"
+          }
+        }
+      },
+      "no_cleaning": {
+        "pipeline_dir": "data/bramblecote/seed7_noise2/pipeline_ablate_cleaning",
+        "ablate": "cleaning",
+        "entity_f1": 0.978,
+        "entity_precision": 0.996,
+        "entity_recall": 0.9607,
+        "entity_wrong": 380,
+        "entity_unlinked": 3458,
+        "entity_mentions": 97562,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 0.6296
+          }
+        ],
+        "merges_logged": {
+          "employee": 12,
+          "customer": 17
+        },
+        "cells_equal": 0.7488,
+        "planted_checks_passed": "27/35",
+        "answers_identical": "0/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 29824,
+          "duplicate_keys": 0
+        },
+        "tasks_rows": 1586,
+        "tickets_rows": 10028,
+        "qa_v1": {
+          "correct": 43,
+          "total": 85,
+          "accuracy": 0.5059,
+          "wrong_because_of_pipeline_data": 41,
+          "by_difficulty": {
+            "easy": "18/26",
+            "hard": "6/20",
+            "medium": "19/39"
+          }
+        }
+      },
+      "no_matching": {
+        "pipeline_dir": "data/bramblecote/seed7_noise2/pipeline_ablate_matching",
+        "ablate": "matching",
+        "entity_f1": 0.865,
+        "entity_precision": 0.9922,
+        "entity_recall": 0.7667,
+        "entity_wrong": 589,
+        "entity_unlinked": 22175,
+        "entity_mentions": 97562,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 0.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 0.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 0,
+          "customer": 0
+        },
+        "cells_equal": 0.9839,
+        "planted_checks_passed": "35/35",
+        "answers_identical": "4/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 34327,
+          "duplicate_keys": 3174
+        },
+        "tasks_rows": 2000,
+        "tickets_rows": 10066,
+        "qa_v1": {
+          "correct": 70,
+          "total": 85,
+          "accuracy": 0.8235,
+          "wrong_because_of_pipeline_data": 15,
+          "by_difficulty": {
+            "easy": "20/26",
+            "hard": "18/20",
+            "medium": "32/39"
+          }
+        }
+      },
+      "neither": {
+        "pipeline_dir": "data/bramblecote/seed7_noise2/pipeline_ablate_both",
+        "ablate": "both",
+        "entity_f1": 0.8383,
+        "entity_precision": 0.9922,
+        "entity_recall": 0.7257,
+        "entity_wrong": 559,
+        "entity_unlinked": 26203,
+        "entity_mentions": 97562,
+        "duplicates": [
+          {
+            "entity_type": "employee",
+            "precision": 1.0,
+            "recall": 0.0
+          },
+          {
+            "entity_type": "customer",
+            "precision": 1.0,
+            "recall": 0.0
+          }
+        ],
+        "merges_logged": {
+          "employee": 0,
+          "customer": 0
+        },
+        "cells_equal": 0.7145,
+        "planted_checks_passed": "27/35",
+        "answers_identical": "0/5",
+        "time_entries": {
+          "rows_truth": 48542,
+          "rows_crux": 18502,
+          "duplicate_keys": 874
+        },
+        "tasks_rows": 1586,
+        "tickets_rows": 10066,
+        "qa_v1": {
+          "correct": 38,
+          "total": 85,
+          "accuracy": 0.4471,
+          "wrong_because_of_pipeline_data": 46,
+          "by_difficulty": {
+            "easy": "15/26",
+            "hard": "6/20",
+            "medium": "17/39"
+          }
+        }
+      }
+    }
+  },
+  "noise_levels": {
+    "0": "seed7_noise0",
+    "1": "seed7",
+    "2": "seed7_noise2"
+  },
+  "qa_v1_rescored": "2026-11-15: every database rebuilt and v1 re-scored after q043's gold answer followed the breakdown rule agreed in docs/contracts/answer_format.md. With the old q043 the rebuild reproduced every earlier number."
+}
