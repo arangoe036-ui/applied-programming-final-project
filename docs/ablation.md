@@ -1,11 +1,11 @@
-# Ablation study (Week 7)
+# Ablation study
 
 Work plan goal: *"Ablation: remove cleaning (and matching) to show they matter."*
 
 We rebuilt `crux.duckdb` four times from the same `sources/`. Cleaning, matching, or both were swapped
 for a naive version each time. Then we scored each database the same way:
 - the pipeline evaluation against the answer key (`crux evaluate`)
-- Person B's question answering on the 85 questions in `questions/bramblecote_v1.yaml` (`crux score`)
+- Ayan's question answering on the 85 questions in `questions/bramblecote_v1.yaml` (`crux score`)
 
 The QA code and the questions were not changed.
 

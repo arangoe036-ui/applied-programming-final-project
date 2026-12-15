@@ -1,4 +1,4 @@
-# Ingestion pipeline (Person A, Week 3)
+# Ingestion pipeline
 
 `crux ingest data/bramblecote/seed7` reads the messy source files, cleans them, works out which records
 refer to the same person, customer, task or ticket, and builds one clean database, `crux.duckdb`, in the
@@ -121,7 +121,7 @@ The tables are built in the contract schema and written to `crux.duckdb`:
 - Merged records keep the lowest ID's values. Empty fields are filled from the duplicate, and any
   disagreement is logged.
 - Foreign keys are checked; dangling references go to `dq_issues.csv`.
-- The logs go into a separate `pipeline` schema, so Person B's question-answering only sees the 8
+- The logs go into a separate `pipeline` schema, so Ayan's question-answering only sees the 8
   contract tables.
 
 ## Results

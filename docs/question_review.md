@@ -1,9 +1,9 @@
-# Review of the benchmark question sets (Person A)
+# Review of the benchmark question sets (Esteban)
 
-Work plan, week 5: *"Review B's first 50 test questions."* Person B wrote the questions and their gold SQL;
-Person A, who made the data, reviewed them and did not write any.
+Work plan, week 5: *"Review B's first 50 test questions."* Ayan wrote the questions and their gold SQL;
+Esteban, who made the data, reviewed them and did not write any.
 
-**Reviewed:** 2026-11-15 by Person A (Esteban), AI-assisted. **Scope:** all 185 questions:
+**Reviewed:** 2026-11-15 by Esteban, with AI assistance. **Scope:** all 185 questions:
 `bramblecote_v1.yaml` (85), `bramblecote_v2_holdout.yaml` (40), `bramblecote_v3_final.yaml` (60).
 
 ## How
@@ -49,7 +49,7 @@ No v3 gold answer was changed, so every v3 score stands.
 | f017 (v3) | Note corrected | The 21 inactive rows are employees who left, not merged duplicates |
 | f029, f045, f054 (v3) | Note added | The other reading and its answer are now written down |
 
-The other findings are recommendations for Person B, as the author of the questions.
+The other findings are recommendations for Ayan, as the author of the questions.
 
 ## Findings
 

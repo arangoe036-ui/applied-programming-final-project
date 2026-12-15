@@ -1,4 +1,4 @@
-"""Tests for the synthetic data generator (Person A, week 2)."""
+"""Tests for the synthetic data generator (Esteban, week 2)."""
 from __future__ import annotations
 
 import hashlib

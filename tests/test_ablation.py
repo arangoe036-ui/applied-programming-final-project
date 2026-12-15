@@ -1,4 +1,4 @@
-"""Week 7: ablation study - the pipeline with cleaning and/or matching replaced by naive versions."""
+"""Ablation study: the pipeline with cleaning and/or matching replaced by naive versions."""
 from __future__ import annotations
 
 from pathlib import Path

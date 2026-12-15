@@ -1,6 +1,6 @@
-# Answer format — DRAFT Week-1 contract
+# Answer format
 
-**Status:** drafted by Person B (Ayan); reviewed and accepted by Person A (Esteban) on 2026-11-15.
+**Status:** agreed. Written by Ayan, reviewed and accepted by Esteban on 2026-11-15.
 **Source of truth in code:** `crux/qa/answer.py` (`Answer`, a pydantic model). If this page and the code disagree, the code wins. Update both.
 
 Every question returns one `Answer`, including questions CruX refuses or fails on. Only the

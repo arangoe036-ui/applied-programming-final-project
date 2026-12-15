@@ -61,7 +61,7 @@ def _prepare(out: Path) -> None:
 
 def ingest(sources: Path, out: Path | None = None, config: Path | None = None, ablate: str | None = None) -> dict:
     """ablate: None (full pipeline) or "cleaning" / "matching" / "both" to swap in the naive
-    stand-ins from crux/pipeline/ablate.py (Week-7 ablation study)."""
+    stand-ins from crux/pipeline/ablate.py (the ablation study, docs/ablation.md)."""
     Cleaner, Matcher, Unifier = classes(ablate)
     sources = Path(sources).resolve()
     if sources.name == "ground_truth" or not (sources / "README.md").exists():

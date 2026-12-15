@@ -1,0 +1,215 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=0.86]{beramono}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage[font=small,labelfont=bf,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage[hidelinks]{hyperref}
+
+\titleformat{\section}{\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{9pt}{3pt}
+\titlespacing*{\subsection}{0pt}{6pt}{2pt}
+\setlength{\parskip}{3pt}
+\setlength{\parindent}{0pt}
+\setlist{nosep,leftmargin=1.3em,topsep=2pt}
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\opt}[1]{\texttt{-{}-#1}}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries CruX: Answering Business Questions over\\[2pt] Messy Organizational Data}\\[8pt]
+{\large Esteban Arango Moreno \quad\textperiodcentered\quad Muhammad Ayan Shabbir}\\[4pt]
+Applied Programming and Data Processing for AI, Final Project\\[2pt]
+GitHub: \url{https://github.com/arangoe036-ui/applied-programming-final-project}
+\end{center}
+
+\section{Summary}
+
+Most questions a manager asks about their organization are easy to state and hard to answer. Who is overloaded right now? Why are tasks running late? Which customers keep running into the same problem? The data to answer them usually exists, but it is spread across systems that were never designed to work together. In our setting that means an HR database, two timesheet tools, a CRM and two help desks, each with its own IDs, formats and vocabulary. The same employee shows up as \code{Schottin, Trude} in HR, \code{T.~Schottin} in one timesheet tool, \code{trude.s} in the CRM and \code{Trude Schotin} (misspelled) in the old help desk. In practice people either guess or spend days in spreadsheets, and the answer arrives with no way to check it.
+
+CruX is a Python package that does this work end to end. It reads the raw exports, cleans them, works out which records refer to the same person, customer, task or ticket, and loads everything into a single DuckDB database. On top of that database it answers questions written in plain English. Each answer comes with the SQL that produced it, the business definitions it relied on, and citations that point back to the exact rows of the original files.
+
+Real company data is private and, more importantly, has no answer key, so there is no way to measure whether cleaning worked. We therefore wrote a generator for a fictional software company, Bramblecote Software. From a single random seed it produces a full year of data (300 employees, 2,000 tasks, about 48,500 weekly time entries, 450 customers and 10,000 support tickets), exports it the way the six real systems would, and separately stores the clean answer key with 13 planted business facts for CruX to find.
+
+On the benchmark seed, entity matching reached an F1 of 0.9999 over 96,558 name and ID mentions, all 20 duplicate records were found without a single wrong merge, and all 35 verifier checks passed on the cleaned database. Replacing our cleaning step with a plain loader dropped question accuracy from 100\% to 53\%. On a final set of 60 unseen questions, scored once before any tuning, CruX answered 75\% correctly, and every one of the 2,045 rows it cited was found in the original files.
+
+\section{Architecture and Method}
+
+CruX is split into three stages that only communicate through folders on disk (Figure~\ref{fig:arch}). The generator writes the messy sources and the answer key; the pipeline reads only the sources and builds the database; question answering reads only that database. The answer key is touched by exactly two commands, \code{crux evaluate} and \code{crux score}, so the pipeline can never learn from it.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  font=\small,
+  box/.style={draw=black!60, rounded corners=2pt, minimum width=2.25cm, minimum height=0.95cm, align=center, inner sep=2pt},
+  key/.style={box, fill=black!8, draw=black, thick},
+  lab/.style={font=\scriptsize\itshape, text=black!65},
+  arr/.style={-{Stealth[length=4pt]}, black!65},
+  >=Stealth]
+\node[box] (gen) at (0,0) {\textbf{Generator}\\[-1pt]{\scriptsize config + seed}};
+\node[box, right=1.0cm of gen] (src) {\textbf{sources/}\\[-1pt]{\scriptsize 7 messy exports}};
+\node[box, right=4.6cm of src] (gt) {\textbf{ground\_truth/}\\[-1pt]{\scriptsize answer key}};
+\node[box, below=0.95cm of gen] (read) {\textbf{Read}\\[-1pt]{\scriptsize tag file and row}};
+\node[box, right=0.42cm of read] (clean) {\textbf{Clean}\\[-1pt]{\scriptsize 161,612 changes}};
+\node[box, right=0.42cm of clean] (match) {\textbf{Match}\\[-1pt]{\scriptsize 96,558 mentions}};
+\node[box, right=0.42cm of match] (unify) {\textbf{Unify}\\[-1pt]{\scriptsize 8 clean tables}};
+\node[key, right=0.42cm of unify] (db) {\textbf{crux.duckdb}\\[-1pt]{\scriptsize one database}};
+\node[box, below=0.95cm of read] (q) {\textbf{Question}\\[-1pt]{\scriptsize plain English}};
+\node[box, right=0.42cm of q] (dict) {\textbf{Dictionary}\\[-1pt]{\scriptsize terms, dates}};
+\node[box, right=0.42cm of dict] (plan) {\textbf{Planner}\\[-1pt]{\scriptsize rules first}};
+\node[box, right=0.42cm of plan] (chk) {\textbf{Checker}\\[-1pt]{\scriptsize one safe SELECT}};
+\node[box, right=0.42cm of chk] (ans) {\textbf{Answer}\\[-1pt]{\scriptsize SQL + citations}};
+\draw[arr] (gen) -- (src);
+\draw[arr] (gen.north) -- ++(0,0.3) -| node[lab, pos=0.25, above] {written separately} (gt.north);
+\draw[arr] (src.south) -- ++(0,-0.38) -| (read.north);
+\foreach \a/\b in {read/clean, clean/match, match/unify, unify/db, q/dict, dict/plan, plan/chk, chk/ans} \draw[arr] (\a) -- (\b);
+\draw[black!65, dashed] (gt.south) -- node[lab, right] {compared by \code{crux evaluate}} (db.north);
+\draw[arr] (db.south) -- node[lab, right] {read only} (ans.north);
+\node[lab, anchor=east] at ([xshift=-4pt]read.west) {\rotatebox{90}{pipeline}};
+\node[lab, anchor=east] at ([xshift=-4pt]q.west) {\rotatebox{90}{answers}};
+\end{tikzpicture}
+\caption{Architecture of CruX. Every pipeline step writes its own copy of the data (\code{1\_raw}, \code{2\_clean}, \code{3\_matched}, \code{4\_unified}), so any value in an answer can be followed back to its original file and row.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Synthetic data}
+
+The generator works in three layers. It first simulates a hidden world: the org chart, who takes on too much work, the real reason each task slips, and which customers file the same complaint again and again. It then writes the clean answer key, which is what perfect cleaning would produce. Finally it adds the kind of mess that real exports have and writes the result as seven sources: a SQLite HR database with legacy rows, Boston timesheets in Excel with ``Last, First'' names, London timesheets in CSV with day first dates and durations in minutes, an old help desk that logged New York local time, a paginated new help desk with epoch millisecond timestamps, a CRM, and a YAML handbook of team nicknames and project codenames. Neither timesheet tool records employee IDs, so people can only be matched by name.
+
+The planted facts give the system something real to find: 8 overloaded employees, a vendor that is delaying project Falcon, an understaffed data team, 8 recurring customer issues, a spike in tickets after an August release, and three pairs of different employees who share an exact name and must not be merged. A \opt{noise} option scales the amount of mess, and every generation stage draws from its own random stream derived from the seed, so the same seed always gives the same company. A verifier runs 35 checks on each dataset (13 on the planted facts, 8 on the schema and 14 on foreign keys). All company specific content lives in one YAML file, so a different company is a new config rather than new code.
+
+\subsection{Ingestion pipeline}
+
+We deliberately built the pipeline from explicit rules and fuzzy string matching instead of a learned model, because we wanted every change to be explainable and logged. The original files are hashed with SHA-256 before and after each run to show they are never modified. Table~\ref{tab:trude} follows one London timesheet row through the four steps.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llll}
+\toprule
+Field & Raw value & Final value & Rule \\
+\midrule
+\code{name} & Trude Schottin & \code{E0001} & matched to one HR employee \\
+\code{week\_commencing} & 07/07/2025 & 2025-07-07 & day first order, proven from the data \\
+\code{task\_ref} & Ongoing work & \code{bau} & handbook activity code \\
+\code{duration\_mins} & 900 & 15 hours & minutes divided by 60 \\
+\bottomrule
+\end{tabular}
+\caption{One row of \code{london/2025-07\_clockwise.csv} (row 493) before and after the pipeline.}
+\label{tab:trude}
+\end{table}
+
+\textit{Read.} Each source is loaded exactly as written, with every value kept as text, using pandas~[3], openpyxl~[6] and SQLAlchemy~[7]. The HR database is opened read only, and every row is tagged with its source, file and row number. These three columns travel with the row all the way to the final database.
+
+\textit{Clean.} Values are standardized using rules from a pipeline config and the company handbook, and each of the 161,612 changes is logged with the rule that made it. The most interesting rule is the one for dates: a value such as \code{28/07/2025} can only be day first, so the column's order is decided from the data itself, and the configured default is used only when nothing settles it. Old help desk times are converted from New York time to UTC, minutes become hours, five different employee ID formats become one, labels are mapped to the handbook's official codes, and free text blocker notes are assigned a category by keyword.
+
+\textit{Match.} Every name, handle, email and ID mention is linked to one canonical record. Duplicate HR records are merged only when team, title, office and manager agree and the names differ by a typo or a nickname. Mentions are matched in order of confidence: exact ID or email, then a name key that ignores accents, case and word order, then preferred names and a nickname list, and finally fuzzy matching with RapidFuzz~[8], accepted only at a score of at least 88 and clearly ahead of the next candidate. When two employees share a name, the row is assigned using context such as who owns the task on that row. If the context does not settle it, the row is left unlinked and sent to a review queue. We chose this on purpose, since a wrong merge silently moves one person's hours onto someone else, which is worse than a gap. Duplicate customer accounts, repeated export pages, migrated tickets and weeks that appear in two monthly files are resolved in the same step.
+
+\textit{Unify.} The clean tables are written to one DuckDB~[2] file using an eight table schema that both halves of the project code against. Foreign keys are checked, rows that cannot be loaded are listed with the reason, and all the logs go into a separate schema so that question answering only ever sees the clean tables.
+
+\subsection{Question answering}
+
+A company dictionary defines each business term once, together with its SQL. ``Overloaded'', for example, means having more than 1.25 times the team's median number of open tasks. These definitions are copied from the generator's verifier, so the gold answers and CruX always agree on what a term means. A small time parser turns phrases like ``last quarter'' into dates relative to the data's as of date. A rule based planner then maps the question to SQL, which makes the system predictable: the same question always produces the same query, and every filter can be explained. For questions the rules cannot read, an optional planner backed by Claude~[12] writes the SQL instead. Whichever planner is used, the query has to pass a checker before it runs: it must be a single SELECT over the eight clean tables, using columns that exist, on a read only connection with external access turned off. Questions about data the company does not have, such as salaries or revenue, are refused rather than guessed. Answers are available from the command line (\code{crux ask}, where \opt{verify} rereads every cited record from the original files) and from a small local web page (\code{crux serve}) built only on the Python standard library~[1].
+
+\subsection{Engineering}
+
+The whole system runs from one command, \code{crux run \opt{seed} 7}, which generates the data, runs the pipeline, evaluates it and grades the final question set with no manual steps; each stage is also available on its own. Generation takes about 5 seconds and the pipeline about 7. The stages live in separate packages (\code{crux.generator}, \code{crux.pipeline}, \code{crux.qa}) and only share two written contracts, the database schema and the answer format, with configs validated by pydantic~[10] and PyYAML~[9]. Bad input is handled rather than crashing: unknown labels become NULL, uncertain links go to a review queue, rows that cannot load are kept out with a reason, and the command line reports a missing folder or a step run out of order in one readable line instead of a traceback. For isolation, the package installs into its own virtual environment, a lock file pins every dependency version we tested with, and a Dockerfile builds the same environment in a container. The Claude planner is an optional extra, so CruX runs fully offline. The test suite has 490 pytest~[11] tests, and GitHub Actions~[13] rebuilds the data and runs all of them on Ubuntu and Windows for every push and pull request.
+
+\subsection{Evaluation and results}
+
+Because the answer key is known, every step can be scored exactly. All results below use seed 7 at the default noise level.
+
+\begin{table}[h]
+\centering\small
+\begin{minipage}[t]{0.52\linewidth}\centering
+\begin{tabular}{lr}
+\toprule
+Measure & Result \\
+\midrule
+Entity matching F1 (96,558 mentions) & \textbf{0.9999} \\
+Wrong links / left unlinked & 3 / 4 \\
+Duplicate people / customers found & 6/6, 14/14 \\
+Final cells equal to the answer key & 100.00\% \\
+Verifier checks on \code{crux.duckdb} & \textbf{35/35} \\
+F1 at noise 0, noise 2, seed 11 & 1.000, 0.9997, 1.000 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.45\linewidth}\centering
+\begin{tabular}{lrr}
+\toprule
+Pipeline variant & Accuracy & Entity F1 \\
+\midrule
+Full pipeline & \textbf{100.0\%} & 0.9999 \\
+No matching & 78.8\% & 0.9058 \\
+No cleaning & 52.9\% & 0.9885 \\
+Neither & 45.9\% & 0.8918 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+\caption{Left: the cleaned database compared with the answer key. Right: ablation, where cleaning and matching are replaced by naive versions and the same 85 questions are asked.}
+\label{tab:results}
+\end{table}
+
+The three wrong links all come from two employees named Michael Wells, one of whom used the other's nickname, and the four unlinked mentions are cases where no context can tell the candidates apart. The ablation in Table~\ref{tab:results} shows that both steps matter. Without cleaning, every London timesheet row is lost, because a plain loader cannot read day first dates. Without matching, 16,187 mentions stay unlinked and 3,431 timesheet rows are counted twice. Interestingly, the 35 verifier checks still pass without matching, because they only compare rankings, which is why we treat question accuracy as the more sensitive measure.
+
+To test question answering fairly, three question sets with gold SQL were written by separate AI agents that never saw the question answering code. Gold answers are computed on the answer key while CruX answers from the cleaned database, so the score covers the whole system. Each set was scored once blind and then used to fix general gaps, and the next set measured the result (Table~\ref{tab:qa}). Only the blind column estimates how CruX does on new questions.
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule
+Question set & Blind score & After fixing gaps \\
+\midrule
+First set, held out half & 30 / 42 (71\%) & 85 / 85 \\
+Second set & 29 / 40 (72.5\%) & 39 / 40 \\
+Final set & \textbf{45 / 60 (75\%)} & 58 / 60 \\
+\bottomrule
+\end{tabular}
+\caption{Question accuracy. Each set was written without seeing the code or the earlier sets.}
+\label{tab:qa}
+\end{table}
+
+Every answer on the final set came with citations, all 2,045 cited rows were found in the original files, and none of the wrong answers was caused by the pipeline's data. A review of all 185 questions found no incorrect gold answers, but seven of the final questions repeat earlier wording, so the 75\% is slightly generous.
+
+These results have clear limits. We wrote both the generator and the pipeline, so the matching scores are an upper bound rather than evidence about real data. The questions came from AI agents rather than real managers. The rule based planner handles one intent per question, and the Claude fallback for compound questions was not measured against the live API. So far only one company has been tested.
+
+\section{Statement of Contributions}
+
+\textbf{Esteban Arango Moreno} designed and built the synthetic data generator and its verifier and the full ingestion pipeline (reading, cleaning, matching and the unified database). He also built the pipeline evaluation, the scoring script, the checkable citations behind \code{crux ask \opt{verify}}, and the ablation and noise study, reviewed all 185 benchmark questions, and wrote the attack tests for the query checker.
+
+\textbf{Muhammad Ayan Shabbir} designed and built the question answering system: the company dictionary, the time parser, the rule based and Claude planners, the query checker, the answer format and the web interface. He also organized the three benchmark question sets and the blind scoring protocol.
+
+Together we defined the shared database schema, reviewed each other's pull requests, and prepared the final presentation and this report.
+
+\renewcommand{\refname}{\large References}
+\makeatletter\renewcommand\@biblabel[1]{[#1]}\makeatother
+\begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
+\bibitem{python} Python Software Foundation. \textit{The Python Standard Library}, version 3.11. \url{https://docs.python.org/3/library/}
+\bibitem{duckdb} M. Raasveldt and H. M\"uhleisen. ``DuckDB: an Embeddable Analytical Database.'' \textit{Proceedings of SIGMOD}, 2019. \url{https://duckdb.org}
+\bibitem{pandas} The pandas development team. \textit{pandas}, version 2.2. \url{https://pandas.pydata.org}
+\bibitem{numpy} C. R. Harris et al. ``Array programming with NumPy.'' \textit{Nature} 585, 357--362, 2020. \url{https://numpy.org}
+\bibitem{faker} D. Faraglia and contributors. \textit{Faker}, version 30. \url{https://github.com/joke2k/faker}
+\bibitem{openpyxl} E. Gazoni and C. Clark. \textit{openpyxl}, version 3.1. \url{https://openpyxl.readthedocs.io}
+\bibitem{sqlalchemy} M. Bayer. \textit{SQLAlchemy}, version 2.0. \url{https://www.sqlalchemy.org}
+\bibitem{rapidfuzz} M. Bachmann. \textit{RapidFuzz}, version 3.9. \url{https://github.com/rapidfuzz/RapidFuzz}
+\bibitem{pyyaml} K. Simonov and contributors. \textit{PyYAML}, version 6. \url{https://pyyaml.org}
+\bibitem{pydantic} S. Colvin and contributors. \textit{Pydantic}, version 2.7. \url{https://docs.pydantic.dev}
+\bibitem{pytest} H. Krekel and contributors. \textit{pytest}, version 8. \url{https://docs.pytest.org}
+\bibitem{anthropic} Anthropic. \textit{Claude API and Anthropic Python SDK}. \url{https://docs.anthropic.com}
+\bibitem{actions} GitHub. \textit{GitHub Actions documentation}. \url{https://docs.github.com/actions}
+\end{thebibliography}
+
+\end{document}

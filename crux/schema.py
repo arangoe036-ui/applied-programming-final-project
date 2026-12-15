@@ -1,4 +1,4 @@
-"""Canonical schema of the unified store (DRAFT Week-1 contract, to agree with Person B).
+"""Canonical schema of the unified store (the contract shared by the generator, the pipeline and question answering).
 
 The generator's answer key (truth.duckdb) and the ingestion pipeline's output
 (crux.duckdb) use exactly these tables, so the same SQL runs on both.

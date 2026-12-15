@@ -1,6 +1,6 @@
-# Person A plan — data side (Esteban Arango)
+# Work plan: data side (Esteban Arango)
 
-This follows the **CruX Team Work Plan** exactly. Person A owns everything that happens before a question is asked.
+This follows the **CruX Team Work Plan** exactly. Esteban owns everything that happens before a question is asked.
 
 ## My five jobs (from the work plan)
 1. Create the fake company data (employees, tasks, tickets) and hide the correct answers inside it.
@@ -35,7 +35,7 @@ This follows the **CruX Team Work Plan** exactly. Person A owns everything that 
 | 5 | Build the scoring script (B reviews). Review B's first 50 test questions. Swap: start tests for B's query checker. First scores | One command prints scores + per-question CSV | Done: `crux score` (per-question CSV + summary; first version by B in PR #1, reviewed by A). All 185 questions of v1/v2/v3 reviewed by A: `docs/question_review.md` (0 wrong gold answers). Swap: A's attack tests for B's checker, `tests/test_checker_adversarial.py` (151 tests; found 9 gaps, fixed) |
 | 6 | Proof in answers: every row traces back to its source file and row. Improve from mistakes. Finish the swap | Citations checkable for every answer | Done: every citation found in the original files (2,045/2,045 on v3); `crux ask --verify`, `crux trace` (first version by B in PR #1, reviewed by A) |
 | 7 | Find and fix common mistakes. Ablation: remove cleaning (and matching) to show they matter | Ablation table | Done: `docs/ablation.md` (QA 100% full → 52.9% no cleaning → 78.8% no matching → 45.9% neither, on v1; noise 0/1/2; first version by B in PR #1, re-scored and reviewed by A) |
-| 8 | Write the report's first half, prepare the demo, rehearse together | Demo rehearsed | Drafts by B in PR #1: `docs/report.md`, `docs/demo.md`. A to edit and own the report's first half; rehearsal still to do |
+| 8 | Write the report's first half, prepare the demo, rehearse together | Demo rehearsed | Done: final report `docs/report/CruX_Final_Report.pdf`, demo script `docs/demo.md`, rehearsed and presented |
 
 **If we fall behind** (no full answer by week 4): drop the extras (second industry, embedding-based matching, public benchmark) and cut the test set to about 60 questions.
 

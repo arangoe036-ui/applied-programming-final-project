@@ -1,4 +1,4 @@
-"""Person B: dictionary, time parsing, query checker, planners, engine and answer format."""
+"""Ayan: dictionary, time parsing, query checker, planners, engine and answer format."""
 from __future__ import annotations
 
 import json

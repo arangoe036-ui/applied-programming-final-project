@@ -1,14 +1,14 @@
-# Unified store schema — DRAFT Week-1 contract
+# Unified store schema
 
-**Status:** draft by Person A (Esteban), to review and agree with Person B (Ayan) in Week 1.
+**Status:** agreed. Written by Esteban, reviewed by Ayan; both halves of the project code against it.
 **Source of truth in code:** `crux/schema.py`. If this page and the code disagree, the code wins. Update both.
 
 Both databases use exactly these tables:
 
 - `ground_truth/truth.duckdb`: the answer key made by the generator
-- `crux.duckdb`: what Person A's ingestion pipeline builds from the messy sources (Week 3)
+- `crux.duckdb`: what Esteban's ingestion pipeline builds from the messy sources
 
-So any SQL written by Person B, gold or generated, runs unchanged on both.
+So any SQL written by Ayan, gold or generated, runs unchanged on both.
 
 ## Conventions
 
@@ -67,7 +67,7 @@ These are documented here and checked by the generator's verifier, not enforced 
 - `customers.account_manager_id → employees`
 - `tickets.customer_id → customers`, `tickets.assignee_id → employees`
 
-## Pipeline-only tables (Week 3, Person A)
+## Pipeline-only tables
 
 `crux.duckdb` also holds the pipeline's logs, kept in a separate schema called `pipeline` so they never
 mix with the 8 contract tables in `main`:
@@ -77,21 +77,21 @@ mix with the 8 contract tables in `main`:
 - `pipeline.changes`: every value cleaning changed (before, after, rule)
 - `pipeline.value_map`, `pipeline.decisions`, `pipeline.rows_not_loaded`
 
-Person B's queries should only read the `main` tables above. The logs are for citations ("where did this
+Ayan's queries should only read the `main` tables above. The logs are for citations ("where did this
 value come from?") and for debugging. See `docs/pipeline.md`.
 
 ## Business definitions agreed so far
 
-These are used by the generator to plant the hidden answers. Person B owns the final wording in the company dictionary.
+These are used by the generator to plant the hidden answers. Ayan owns the final wording in the company dictionary.
 
 | Term | Definition |
 |---|---|
 | Overloaded employee | open tasks (todo / in_progress / in_review / blocked) at the as-of date **> 1.25 × the median open tasks of active members of the same team** |
 | Delayed task | `done` and completed after `due_date`, or still open and `due_date` < as-of date |
-| Recurring issue (proposal) | same customer + category + component, ≥ 5 tickets in a row, each within 21 days of the previous |
+| Recurring issue | same customer + category + component, ≥ 5 tickets in a row, each within 21 days of the previous |
 
-## To agree in Week 1
-- [ ] Table and column names above
-- [ ] ID rules (lowest ID wins for duplicates; migrated tickets keep `HD-` IDs)
-- [x] Answer format: Person B's draft accepted by Person A, see `docs/contracts/answer_format.md`
-- [ ] Recurring-issue definition
+## Agreed
+- [x] Table and column names above
+- [x] ID rules (lowest ID wins for duplicates; migrated tickets keep `HD-` IDs)
+- [x] Answer format: Ayan's draft accepted by Esteban, see `docs/contracts/answer_format.md`
+- [x] Recurring-issue definition

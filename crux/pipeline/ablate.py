@@ -1,4 +1,4 @@
-"""Ablation study (Week 7): naive stand-ins for the cleaning and matching steps.
+"""Ablation study: naive stand-ins for the cleaning and matching steps.
 
 `crux ingest DATA --ablate cleaning|matching|both` swaps in these classes so we can measure how
 much each step contributes. The default pipeline never uses this module.

@@ -1,4 +1,4 @@
-"""Swap task (work plan, weeks 5-6): Person A's tests for Person B's query checker (crux/qa/checker.py).
+"""Swap task (work plan, weeks 5-6): Esteban's tests for Ayan's query checker (crux/qa/checker.py).
 
 Written from the outside, against the checker's promises rather than its code: every query the planner
 (rule-based or Claude) produces must be one read-only SELECT over the 8 contract tables, with no wall clock.

@@ -44,7 +44,7 @@ A mid-size B2B software company covering calendar 2025, with an as-of date of 20
 | `tickets/helpdesk_v1/` | Old help desk (Jan–Jun), exported at the July 1 cutover | Flat JSON; Boston local time; customer by name plus an optional `org_id`; agent by handle or name; `agents.json` |
 | `tickets/supporthub_v2/page_*.json` | New help desk, paginated API export | Nested JSON; epoch ms (UTC); component codenames; migrated tickets carry `legacy_id` (sometimes missing) |
 | `crm/accounts.json` | CRM (Salesforce-like) | `AccountId`, `AccountName`, segment and region labels, `Owner` by name |
-| `docs/org_handbook.yaml` | Company wiki | Team nicknames, codenames, components, official status labels. **Person B uses this for the dictionary** |
+| `docs/org_handbook.yaml` | Company wiki | Team nicknames, codenames, components, official status labels. **Ayan uses this for the dictionary** |
 | `README.md` | What IT told us | Time zones, cutover date, units |
 
 **Neither timesheet system has employee IDs**: people can only be matched by name. The help desks use handles and emails, and the CRM uses display names.
@@ -72,7 +72,7 @@ A mid-size B2B software company covering calendar 2025, with an as-of date of 20
 | Incident spike | The Aug 11 release breaks the integrations component (`conduit`): +420 tickets in 3 weeks, at most 2 per customer | peak week 172 vs median 28 |
 | 3 name collisions | Two different people share an exact name | Matching must **not** merge them |
 
-**Note for Person B:** the 1.25× team-median rule flags **19 people** at seed 7, not only the 8 planted. The extra 11 sit one task above a small team median. That's what the definition says, so the gold answer to "who is overloaded?" has 19 names. The planted 8 are the clear top for "who is the *most* overloaded?".
+**Note for Ayan:** the 1.25× team-median rule flags **19 people** at seed 7, not only the 8 planted. The extra 11 sit one task above a small team median. That's what the definition says, so the gold answer to "who is overloaded?" has 19 names. The planted 8 are the clear top for "who is the *most* overloaded?".
 
 ## The mess (`--noise`, default 1.0)
 
@@ -109,4 +109,4 @@ pytest
 
 - In a 30-seed sweep, 27 seeds passed every check and the other 3 each missed one. **Use seed 7** as the benchmark seed; the CLI re-runs all checks every time.
 - The data is synthetic. Results on it are not real-world validation, and the generator and the question writer can share biases (see the proposal's Challenges section).
-- The recurring-issue definition is a proposal until Person B confirms it.
+- The recurring-issue definition was agreed with Ayan and is the one in `configs/dictionary/bramblecote.yaml`.

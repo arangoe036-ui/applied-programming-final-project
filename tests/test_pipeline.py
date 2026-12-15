@@ -1,4 +1,4 @@
-"""Week 3: ingestion, cleaning, matching and the unified database."""
+"""Ingestion, cleaning, matching and the unified database."""
 from __future__ import annotations
 
 import csv
@@ -87,7 +87,7 @@ def test_contract_schema(run):
         logs = {r[0] for r in con.execute("SELECT table_name FROM information_schema.tables WHERE table_schema='pipeline'").fetchall()}
     finally:
         con.close()
-    assert main == set(schema.TABLES)  # Person B only sees the contract tables
+    assert main == set(schema.TABLES)  # Ayan only sees the contract tables
     assert {"entity_links", "merge_log", "dq_issues", "changes"} <= logs
 
 

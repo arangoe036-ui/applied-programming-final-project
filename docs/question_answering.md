@@ -1,4 +1,4 @@
-# Question answering (Person B)
+# Question answering (Ayan)
 
 ```
 crux ask data/bramblecote/seed7 "Who is the most overloaded person on Lighthouse?"
