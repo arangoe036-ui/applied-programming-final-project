@@ -89,7 +89,7 @@ CruX is split into three stages that only communicate through folders on disk (F
 
 The generator works in three layers. It first simulates a hidden world: the org chart, who takes on too much work, the real reason each task slips, and which customers file the same complaint again and again. It then writes the clean answer key, which is what perfect cleaning would produce. Finally it adds the kind of mess that real exports have and writes the result as seven sources: a SQLite HR database with legacy rows, Boston timesheets in Excel with ``Last, First'' names, London timesheets in CSV with day first dates and durations in minutes, an old help desk that logged New York local time, a paginated new help desk with epoch millisecond timestamps, a CRM, and a YAML handbook of team nicknames and project codenames. Neither timesheet tool records employee IDs, so people can only be matched by name.
 
-The planted facts give the system something real to find: 8 overloaded employees, a vendor that is delaying project Falcon, an understaffed data team, 8 recurring customer issues, a spike in tickets after an August release, and three pairs of different employees who share an exact name and must not be merged. A \opt{noise} option scales the amount of mess, and every generation stage draws from its own random stream derived from the seed, so the same seed always gives the same company. A verifier runs 35 checks on each dataset (13 on the planted facts, 8 on the schema and 14 on foreign keys). All company specific content lives in one YAML file, so a different company is a new config rather than new code.
+The planted facts give the system something real to find: 8 overloaded employees, a vendor that is delaying project Falcon, an understaffed data team, 8 recurring customer issues, a spike in tickets after an August release, and three pairs of different employees who share an exact name and must not be merged. A \opt{noise} option scales the amount of mess, and every generation stage draws from its own random stream derived from the seed, so the same seed always gives the same company. People and company names come from Faker~[5], seeded the same way, and every other random draw uses NumPy~[4]. A verifier runs 35 checks on each dataset (13 on the planted facts, 8 on the schema and 14 on foreign keys). All company specific content lives in one YAML file, so a different company is a new config rather than new code.
 
 \subsection{Ingestion pipeline}
 
@@ -197,18 +197,18 @@ Together we defined the shared database schema, reviewed each other's pull reque
 \renewcommand{\refname}{\large References}
 \makeatletter\renewcommand\@biblabel[1]{[#1]}\makeatother
 \begin{thebibliography}{99}\small\setlength{\itemsep}{0pt}
-\bibitem{python} Python Software Foundation. \textit{The Python Standard Library}, version 3.11. \url{https://docs.python.org/3/library/}
-\bibitem{duckdb} M. Raasveldt and H. M\"uhleisen. ``DuckDB: an Embeddable Analytical Database.'' \textit{Proceedings of SIGMOD}, 2019. \url{https://duckdb.org}
-\bibitem{pandas} The pandas development team. \textit{pandas}, version 2.2. \url{https://pandas.pydata.org}
-\bibitem{numpy} C. R. Harris et al. ``Array programming with NumPy.'' \textit{Nature} 585, 357--362, 2020. \url{https://numpy.org}
-\bibitem{faker} D. Faraglia and contributors. \textit{Faker}, version 30. \url{https://github.com/joke2k/faker}
+\bibitem{python} Python Software Foundation. \textit{The Python Standard Library}, versions 3.12 and 3.13. \url{https://docs.python.org/3/library/}
+\bibitem{duckdb} M. Raasveldt and H. M\"uhleisen. ``DuckDB: an Embeddable Analytical Database.'' \textit{Proceedings of SIGMOD}, 2019. Software version 2.0. \url{https://duckdb.org}
+\bibitem{pandas} The pandas development team. \textit{pandas}, version 3.1. \url{https://pandas.pydata.org}
+\bibitem{numpy} C. R. Harris et al. ``Array programming with NumPy.'' \textit{Nature} 585, 357--362, 2020. Software version 2.5. \url{https://numpy.org}
+\bibitem{faker} D. Faraglia and contributors. \textit{Faker}, version 40. \url{https://github.com/joke2k/faker}
 \bibitem{openpyxl} E. Gazoni and C. Clark. \textit{openpyxl}, version 3.1. \url{https://openpyxl.readthedocs.io}
-\bibitem{sqlalchemy} M. Bayer. \textit{SQLAlchemy}, version 2.0. \url{https://www.sqlalchemy.org}
-\bibitem{rapidfuzz} M. Bachmann. \textit{RapidFuzz}, version 3.9. \url{https://github.com/rapidfuzz/RapidFuzz}
-\bibitem{pyyaml} K. Simonov and contributors. \textit{PyYAML}, version 6. \url{https://pyyaml.org}
-\bibitem{pydantic} S. Colvin and contributors. \textit{Pydantic}, version 2.7. \url{https://docs.pydantic.dev}
-\bibitem{pytest} H. Krekel and contributors. \textit{pytest}, version 8. \url{https://docs.pytest.org}
-\bibitem{anthropic} Anthropic. \textit{Claude API and Anthropic Python SDK}. \url{https://docs.anthropic.com}
+\bibitem{sqlalchemy} M. Bayer. \textit{SQLAlchemy}, version 2.1. \url{https://www.sqlalchemy.org}
+\bibitem{rapidfuzz} M. Bachmann. \textit{RapidFuzz}, version 3.14. \url{https://github.com/rapidfuzz/RapidFuzz}
+\bibitem{pyyaml} K. Simonov and contributors. \textit{PyYAML}, version 6.0. \url{https://pyyaml.org}
+\bibitem{pydantic} S. Colvin and contributors. \textit{Pydantic}, version 2.14. \url{https://pydantic.dev/docs/}
+\bibitem{pytest} H. Krekel and contributors. \textit{pytest}, version 9.2. \url{https://docs.pytest.org}
+\bibitem{anthropic} Anthropic. \textit{Claude API and Anthropic Python SDK}. \url{https://platform.claude.com/docs}
 \bibitem{actions} GitHub. \textit{GitHub Actions documentation}. \url{https://docs.github.com/actions}
 \end{thebibliography}
 
