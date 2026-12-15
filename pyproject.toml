@@ -4,9 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crux"
-version = "0.1.0"
-description = "CruX: context-aware AI engine for unified organizational data"
+version = "1.0.0"
+description = "Answers business questions over messy company data, with the SQL and source rows behind every answer"
+readme = "README.md"
 requires-python = ">=3.11"
+authors = [
+  { name = "Esteban Arango Moreno" },
+  { name = "Muhammad Ayan Shabbir" },
+]
 dependencies = [
   "numpy>=2.0",
   "pandas>=2.2",
@@ -16,7 +21,6 @@ dependencies = [
   "pyyaml>=6",
   "pydantic>=2.7",
   "rapidfuzz>=3.9",
-  "jellyfish>=1.0",
   "sqlalchemy>=2.0",
   "tzdata",
 ]

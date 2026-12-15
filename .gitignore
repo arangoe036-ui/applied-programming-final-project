@@ -11,3 +11,8 @@ build/
 .vscode/
 .idea/
 *.duckdb.wal
+
+# LaTeX build files
+docs/report/*.aux
+docs/report/*.log
+docs/report/*.out

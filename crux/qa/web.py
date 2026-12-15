@@ -5,7 +5,8 @@ Standard library only (http.server). Endpoints:
   POST /api/ask   {"question"} -> Answer JSON (docs/contracts/answer_format.md)
   GET  /api/trace?source=&table=&row=  -> one cited row as it is in the original file
   GET  /api/info               -> company, as-of date, example questions
-Binds to 127.0.0.1 only: it is a demo tool, not a server for a network.
+Binds to 127.0.0.1 by default: it is a demo tool, not a server for a network. Inside Docker,
+pass --host 0.0.0.0 so the published port can reach it.
 """
 from __future__ import annotations
 
@@ -168,10 +169,11 @@ def make_handler(app: App):
     return Handler
 
 
-def serve(data: Path, db: Path | None = None, port: int = 8765, use_llm: bool | None = None, open_browser: bool = True):
+def serve(data: Path, db: Path | None = None, port: int = 8765, use_llm: bool | None = None, open_browser: bool = True,
+          host: str = "127.0.0.1"):
     app = App(data, db, use_llm)
-    httpd = ThreadingHTTPServer(("127.0.0.1", port), make_handler(app))
-    url = f"http://127.0.0.1:{port}"
+    httpd = ThreadingHTTPServer((host, port), make_handler(app))
+    url = f"http://{'127.0.0.1' if host == '0.0.0.0' else host}:{port}"
     print(f"CruX UI on {url}  (answering from {app.db}; Ctrl+C to stop)")
     if open_browser:
         import webbrowser

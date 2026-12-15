@@ -23,3 +23,12 @@ jobs:
       - run: crux generate --seed 7
       - run: crux ingest data/bramblecote/seed7
       - run: pytest -q -rs
+
+  docker:
+    # The container must build from the lock file and run the whole system end to end.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t crux .
+      - run: docker run --rm crux --version
+      - run: docker run --rm crux run --seed 7
